@@ -4,7 +4,16 @@ import re
 from django.db import connection
 from django.db.models import Q, F
 from rest_framework.exceptions import ValidationError
-from .models import Animal, Event, Identifier, Issue, MilkHold, MergeRecord, Audit
+from .models import (
+    Animal,
+    Event,
+    Identifier,
+    Issue,
+    MilkHold,
+    MergeRecord,
+    Audit,
+    WorkTask,
+)
 
 MERGE_FIELDS = (
     "inventory",
@@ -186,6 +195,9 @@ def merge_cards(issue, data, user, note):
     )
     Event.objects.filter(animal=source).update(animal=target)
     MilkHold.objects.filter(animal=source).update(animal=target)
+    WorkTask.objects.filter(animal=source).update(
+        animal=target, version=F("version") + 1
+    )
     Animal.objects.filter(mother=source).update(mother=target, version=F("version") + 1)
     # Flatten redirects; archived source records themselves remain untouched.
     Animal.objects.filter(merged_into=source).update(merged_into=target)

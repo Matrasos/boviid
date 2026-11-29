@@ -58,8 +58,18 @@ const matrix: [string, (string | null)[]][] = [
   ["Проверка данных", ["issues.view", "issues.flag", null, null]],
   ["Контроль молока", ["holds.view", null, "holds.manage", null]],
   ["Журнал действий сотрудников", ["audit.view", null, null, null]],
+  ["План работ и назначение", ["tasks.view", null, "tasks.manage", null]],
+  ["Выполнение своих задач", [null, null, "tasks.complete", null]],
+  ["Контроль воспроизводства и доек", ["insights.view", null, null, null]],
+  ["Полная выписка паспорта", [null, null, null, "passport.export"]],
 ];
 function dependencies(key: string) {
+  if (["tasks.manage", "tasks.complete"].includes(key))
+    return ["tasks.view", "animals.view"];
+  if (key === "tasks.view") return ["animals.view"];
+  if (key === "insights.view")
+    return ["tasks.view", "animals.view", "events.view"];
+  if (key === "passport.export") return ["animals.view", "events.view"];
   if (key.startsWith("events.") && key !== "events.view")
     return ["events.view", "animals.view"];
   if (["animals.create", "animals.edit", "export"].includes(key))

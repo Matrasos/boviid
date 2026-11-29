@@ -552,6 +552,13 @@ export function ReviewIssue({
 }
 
 export const actionLabels: Record<string, string> = {
+  "task.created": "Создана задача",
+  "task.edit": "Изменена задача",
+  "task.start": "Задача взята в работу",
+  "task.complete": "Задача выполнена",
+  "task.cancel": "Задача отменена",
+  "task.reopen": "Задача возвращена в работу",
+  "operations.rules_updated": "Изменены параметры производственного контроля",
   "animal.created": "Добавлено животное",
   "animal.updated": "Изменён паспорт",
   "animal.merged": "Объединены карточки",
@@ -619,6 +626,23 @@ export function AuditDetails({ details }: { details: Record<string, any> }) {
                         is_active: "Активен",
                         full_name: "Имя",
                         name: "Название",
+                        title: "Задача",
+                        due_date: "Срок",
+                        assignee: "Исполнитель",
+                        assignee_id: "ID исполнителя",
+                        category: "Вид работы",
+                        priority: "Приоритет",
+                        description: "Описание",
+                        outcome: "Результат",
+                        completed_by: "Выполнил",
+                        completed_at: "Время выполнения",
+                        completion_event_id: "Подтверждающее событие",
+                        ultrasound_days: "Контроль УЗИ, дней",
+                        gestation_days: "Ориентир срока стельности, дней",
+                        precalving_days: "Подготовка до отёла, дней",
+                        milk_gap_days: "Интервал дойки, дней",
+                        milk_drop_percent: "Снижение удоя, %",
+                        scc_attention: "Соматические клетки, тыс./мл",
                       } as Record<string, string>
                     )[k] ||
                     k}

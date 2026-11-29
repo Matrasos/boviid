@@ -233,3 +233,64 @@ class EventRevision(models.Model):
                 fields=["event", "version"], name="event_revision_version"
             )
         ]
+
+
+class WorkTask(models.Model):
+    animal = models.ForeignKey(
+        Animal, on_delete=models.PROTECT, related_name="work_tasks"
+    )
+    title = models.CharField(max_length=180)
+    category = models.CharField(max_length=24, default="general")
+    due_date = models.DateField(db_index=True)
+    priority = models.CharField(max_length=12, default="normal")
+    status = models.CharField(max_length=16, default="open", db_index=True)
+    assignee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        on_delete=models.PROTECT,
+        related_name="farm_tasks",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="created_farm_tasks",
+    )
+    source_event = models.ForeignKey(
+        Event, null=True, on_delete=models.PROTECT, related_name="suggested_tasks"
+    )
+    completion_event = models.ForeignKey(
+        Event, null=True, on_delete=models.PROTECT, related_name="completed_tasks"
+    )
+    source_key = models.CharField(max_length=150, blank=True)
+    description = models.TextField(blank=True)
+    outcome = models.TextField(blank=True)
+    completed_at = models.DateTimeField(null=True)
+    completed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        on_delete=models.PROTECT,
+        related_name="finished_farm_tasks",
+    )
+    version = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source_key"],
+                condition=~models.Q(source_key=""),
+                name="one_task_per_signal",
+            )
+        ]
+        indexes = [models.Index(fields=["assignee", "status", "due_date"])]
+
+
+class FarmRules(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    values = models.JSONField(default=dict)
+    version = models.PositiveIntegerField(default=1)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT
+    )
+    updated_at = models.DateTimeField(auto_now=True)

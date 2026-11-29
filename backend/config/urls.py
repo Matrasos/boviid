@@ -1,8 +1,14 @@
 from django.urls import path, re_path
 from django.views.generic import TemplateView
-from herd import api, access, event_workflows, merge_workflows
+from herd import api, access, event_workflows, merge_workflows, operations, reports
 
 urlpatterns = [
+    path("api/tasks/", operations.Tasks.as_view()),
+    path("api/tasks/directory/", operations.TaskDirectory.as_view()),
+    path("api/tasks/<int:pk>/", operations.TaskDetail.as_view()),
+    path("api/operations/insights/", operations.Insights.as_view()),
+    path("api/operations/rules/", operations.Rules.as_view()),
+    path("api/animals/<uuid:pk>/report/", reports.PassportReport.as_view()),
     path("api/staff/", access.Staff.as_view()),
     path("api/staff/<int:pk>/", access.StaffDetail.as_view()),
     path("api/roles/", access.Roles.as_view()),

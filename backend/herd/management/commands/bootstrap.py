@@ -2,6 +2,7 @@ import os, secrets
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User, Group
 from django.conf import settings
+from django.core.management import call_command
 from herd.domain import ROLES
 
 
@@ -11,6 +12,7 @@ class Command(BaseCommand):
     )
 
     def handle(self, *args, **options):
+        call_command("seed_work_roles", verbosity=0)
         lines = [
             "BoviID — локальные учётные записи. Не публиковать!",
             "http://localhost:8000",

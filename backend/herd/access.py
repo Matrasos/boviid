@@ -26,8 +26,13 @@ CATALOG = {
     "holds.manage": "Подтверждать последнюю дозу и допуск молока",
     "audit.view": "Смотреть журнал действий всех сотрудников",
     "export": "Выгружать реестр",
+    "tasks.view": "Раздел: план работ",
+    "tasks.manage": "Создавать, назначать и изменять задачи",
+    "tasks.complete": "Выполнять назначенные мне задачи",
+    "insights.view": "Смотреть контроль воспроизводства и доек",
+    "passport.export": "Печатать полную выписку паспорта",
 }
-PROTECTED = {"users.manage", "issues.resolve", "imports.manage"}
+PROTECTED = {"users.manage", "issues.resolve", "imports.manage", "operations.configure"}
 PRESETS = {
     key: {f"events.{kind}" for kind in kinds}
     | {
@@ -47,6 +52,12 @@ for key in ("zootechnician", "veterinarian", "operator"):
 for key in ("zootechnician", "operator"):
     PRESETS[key] |= {"calves.create"}
 PRESETS["manager"] |= {"audit.view", "export"}
+for key in ("zootechnician", "veterinarian", "operator", "manager"):
+    PRESETS[key] |= {"tasks.view", "insights.view", "passport.export"}
+for key in ("zootechnician", "veterinarian", "operator"):
+    PRESETS[key] |= {"tasks.complete"}
+for key in ("zootechnician", "veterinarian", "manager"):
+    PRESETS[key] |= {"tasks.manage"}
 PRESETS["admin"] = set(CATALOG) | PROTECTED
 
 
@@ -87,6 +98,18 @@ def permissions(user):
         result -= {"events.edit", "events.void", "calves.create"}
     if "events.calving" not in result:
         result.discard("calves.create")
+    if "animals.view" not in result:
+        result -= {
+            "tasks.view",
+            "tasks.manage",
+            "tasks.complete",
+            "insights.view",
+            "passport.export",
+        }
+    if "tasks.view" not in result:
+        result -= {"tasks.manage", "tasks.complete", "insights.view"}
+    if "events.view" not in result:
+        result -= {"insights.view", "passport.export"}
     return result
 
 

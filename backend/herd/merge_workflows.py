@@ -4,11 +4,21 @@ import hashlib
 import json
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError, NotFound
-from .models import Animal, Event, Identifier, MilkHold, MergeRecord, Issue, Audit
+from .models import (
+    Animal,
+    Event,
+    Identifier,
+    MilkHold,
+    MergeRecord,
+    Issue,
+    Audit,
+    WorkTask,
+)
 from .access import require
 from .domain import text, parse_date
 from .identity import MERGE_FIELDS, identity_lock, refresh_review
@@ -33,12 +43,13 @@ def capture_undo(source, target):
             ),
             "identifiers": list(target.identifiers.values("id", "current")),
             "source_baseline": source.state_baseline,
+            "tasks": list(source.work_tasks.values_list("pk", flat=True)),
             "target_baseline": target.state_baseline,
         }
     )
 
 
-def fingerprint(source, target):
+def fingerprint(source, target, with_tasks=True):
     ids = [source.pk, target.pk]
     value = {
         "animals": list(
@@ -76,6 +87,10 @@ def fingerprint(source, target):
             Identifier.objects.filter(animal_id__in=ids).order_by("pk").values()
         ),
     }
+    if with_tasks:
+        value["tasks"] = list(
+            WorkTask.objects.filter(animal_id__in=ids).order_by("pk").values()
+        )
     return hashlib.sha256(
         json.dumps(value, cls=DjangoJSONEncoder, sort_keys=True).encode()
     ).hexdigest()
@@ -88,8 +103,18 @@ def undo_reason(record):
         return "Для старого объединения отсутствует снимок связей. Требуется ручная сверка."
     if record.source.merged_into_id != record.target_id or record.target.merged_into_id:
         return "Есть более позднее объединение. Сначала разберите его."
-    if fingerprint(record.source, record.target) != record.after_state.get("digest"):
-        return "После объединения изменились паспорта, события, потомство или допуски. Автоматическая отмена заблокирована, чтобы не потерять последующие изменения."
+    with_tasks = "tasks" in record.undo_data
+    if (
+        not with_tasks
+        and WorkTask.objects.filter(
+            animal_id__in=[record.source_id, record.target_id]
+        ).exists()
+    ):
+        return "У старого объединения нет снимка задач. Требуется ручная сверка."
+    if fingerprint(record.source, record.target, with_tasks) != record.after_state.get(
+        "digest"
+    ):
+        return "После объединения изменились паспорта, события, потомство, допуски или задачи. Автоматическая отмена заблокирована, чтобы не потерять последующие изменения."
     return ""
 
 
@@ -141,6 +166,9 @@ class UndoMerge(APIView):
                 animal=source, recorded_animal_id=event["recorded_animal_id"]
             )
         MilkHold.objects.filter(pk__in=data["holds"]).update(animal=source)
+        WorkTask.objects.filter(pk__in=data.get("tasks", [])).update(
+            animal=source, version=F("version") + 1
+        )
         for child in Animal.objects.filter(pk__in=data["children"]):
             child.mother = source
             child.version += 1

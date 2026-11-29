@@ -83,6 +83,7 @@ import {
 } from "./event-controls";
 import type { CalfDraft } from "./event-controls";
 import { StaffPage } from "./management";
+import { OperationsPage, OperationsSummary, TaskForm } from "./operations";
 import {
   AnimalPicker,
   ReportIssue,
@@ -145,6 +146,7 @@ const labels: Record<string, string> = {
 };
 const nav = [
   ["overview", "Рабочий стол", LayoutDashboard],
+  ["operations", "План и контроль", CalendarDays],
   ["animals", "Животные", Tag],
   ["events", "Журнал событий", ClipboardList],
   ["issues", "Проверка данных", ShieldAlert],
@@ -155,6 +157,7 @@ const nav = [
 ] as const;
 const navAccess: Record<string, string> = {
   overview: "overview.view",
+  operations: "tasks.view",
   animals: "animals.view",
   events: "events.view",
   issues: "issues.view",
@@ -535,6 +538,7 @@ function Overview({ user }: { user: User }) {
       {can(user, "animals.view") && (
         <DailyActions user={user} onSaved={() => setRev((x) => x + 1)} />
       )}
+      {can(user, "tasks.view") && <OperationsSummary />}
       <div className="stats">
         {[
           [
@@ -1562,6 +1566,7 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
     [edit, setEdit] = useState(false),
     [event, setEvent] = useState(false),
     [report, setReport] = useState(false),
+    [planning, setPlanning] = useState(false),
     [undoMerge, setUndoMerge] = useState<Merge | null>(null);
   const { data: a, error, loading } = useData<Passport>(`/animals/${id}/`, rev);
   useEffect(() => {
@@ -1598,15 +1603,34 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
           </div>
         </div>
         <div className="actions">
-          <UiButton
-            variant="ghost"
-            size="icon"
-            className="icon-btn"
-            title="Печатать паспорт"
-            onClick={() => window.print()}
-          >
-            <Printer size={19} />
-          </UiButton>
+          {can(user, "passport.export") && (
+            <UiButton
+              variant="ghost"
+              size="icon"
+              className="icon-btn"
+              title="Печатать паспорт"
+              onClick={() =>
+                window.open(
+                  `/api/animals/${a.id}/report/`,
+                  "_blank",
+                  "noopener,noreferrer",
+                )
+              }
+            >
+              <Printer size={19} />
+            </UiButton>
+          )}
+          {can(user, "tasks.manage") && (
+            <Button secondary onClick={() => setPlanning(true)}>
+              <CalendarDays size={16} />
+              Запланировать
+            </Button>
+          )}
+          {can(user, "tasks.view") && (
+            <a className="text-btn" href={`#operations?animal=${a.id}`}>
+              Задачи животного
+            </a>
+          )}
           {can(user, "animals.edit") && (
             <UiButton
               variant="ghost"
@@ -1863,6 +1887,15 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
           merge={undoMerge}
           version={a.version}
           onClose={() => setUndoMerge(null)}
+        />
+      )}
+      {planning && (
+        <TaskForm
+          animal={a}
+          onClose={() => {
+            setPlanning(false);
+            setRev((x) => x + 1);
+          }}
         />
       )}
       {report && (
@@ -2597,6 +2630,8 @@ function App() {
             </section>
           ) : section === "overview" ? (
             <Overview user={user} />
+          ) : section === "operations" ? (
+            <OperationsPage key={query} user={user} />
           ) : section === "animals" ? (
             path.split("/")[1] ? (
               <AnimalPage key={path} id={path.split("/")[1]} user={user} />
