@@ -1,0 +1,196 @@
+@layer components {
+  .workflow-dialog {
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+  .workflow-dialog form {
+    min-width: 0;
+  }
+  .rights-matrix {
+    margin-block: 20px;
+  }
+  .rights-mobile {
+    display: none;
+  }
+  .rights-matrix th:not(:first-child),
+  .rights-matrix td:not(:first-child) {
+    text-align: center;
+  }
+  .rights-matrix td:first-child {
+    white-space: normal;
+    min-width: 170px;
+  }
+  .rights-matrix p {
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+  .checkline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-block: 16px;
+  }
+  .role-list {
+    display: grid;
+    gap: 12px;
+  }
+  .role-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .role-item > div {
+    flex: 1;
+    min-width: 200px;
+  }
+  .role-item p {
+    color: var(--muted-foreground);
+    margin-top: 5px;
+    font-size: 13px;
+  }
+  .role-item details {
+    max-width: 360px;
+  }
+  .role-item ul {
+    padding-left: 18px;
+    line-height: 1.8;
+  }
+  .animal-picker {
+    margin-block: 18px;
+  }
+  .animal-picker .search {
+    width: 100%;
+    max-width: none;
+  }
+  .picker-results {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 8px;
+    max-height: 330px;
+    overflow: auto;
+    background: var(--card);
+  }
+  .picker-results > button {
+    display: grid;
+    gap: 5px;
+    width: 100%;
+    text-align: left;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .picker-results > button:hover {
+    background: var(--accent);
+  }
+  .picker-results > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -3px;
+  }
+  .picker-results span {
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .picker-results > p {
+    padding: 14px;
+  }
+  .review-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-block: 16px;
+  }
+  .review-cards article {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  .review-cards p {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    margin-block: 6px;
+  }
+  .review-cards a {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--primary);
+    font-size: 13px;
+    padding-block: 6px;
+  }
+  .merge-review {
+    border-block: 1px solid var(--border);
+    padding-block: 18px;
+  }
+  .merge-review .form-grid {
+    margin-top: 14px;
+  }
+  .merge-review select {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .issue-comments blockquote {
+    border-left: 3px solid var(--border);
+    padding: 10px 16px;
+    margin-block: 10px;
+  }
+  .issue-comments small {
+    color: var(--muted-foreground);
+  }
+  .daily-actions {
+    margin-bottom: 24px;
+  }
+  .daily-actions .section-head {
+    margin-bottom: 8px;
+  }
+  .daily-actions .animal-picker {
+    margin-bottom: 0;
+  }
+  @media (max-width: 600px) {
+    .workflow-dialog .form-grid {
+      grid-template-columns: 1fr;
+    }
+    .rights-table {
+      display: none;
+    }
+    .rights-mobile {
+      display: grid;
+      gap: 18px;
+    }
+    .rights-mobile fieldset {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .rights-mobile legend {
+      font-weight: 500;
+      padding-inline: 4px;
+      font-size: 13px;
+    }
+    .rights-mobile fieldset > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .rights-mobile label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      min-height: 30px;
+    }
+    .daily-actions .section-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .review-cards {
+      grid-template-columns: 1fr;
+    }
+    .workflow-dialog {
+      padding: 20px 16px;
+    }
+  }
+}

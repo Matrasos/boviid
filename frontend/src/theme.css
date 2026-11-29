@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+}
+
+/* Semantic tokens shared by the existing screens and shadcn/ui primitives. */
+:root,
+.light {
+  color-scheme: light;
+  --background: #f5f7f4;
+  --foreground: #263d34;
+  --card: #ffffff;
+  --sidebar-surface: #fbfcf9;
+  --secondary: #f0f3eb;
+  --subtle: #f8faf5;
+  --primary: #275e49;
+  --primary-foreground: #ffffff;
+  --primary-hover: #194c37;
+  --accent: #e9efdf;
+  --accent-foreground: #3b5c31;
+  --muted-foreground: #66735f;
+  --icon-muted: #829474;
+  --border: #e0e6dc;
+  --input: #cbd5c5;
+  --ring: #6f9d80;
+  --destructive: #ab4339;
+  --warning-bg: #fcf6e9;
+  --warning-border: #eee3c9;
+  --warning-text: #846321;
+  --danger-bg: #fcecea;
+  --danger-border: #eed0ca;
+  --danger-text: #963c32;
+  --success-bg: #eaf3e8;
+  --success-border: #d8e6d3;
+  --success-text: #3f704a;
+  --info-bg: #edf4f2;
+  --info-text: #477a74;
+  --chart-line: #27775e;
+  --chart-bar: #93a77c;
+  --chart-bar-alt: #657e56;
+  --brand-bg: #274f3d;
+  --brand-text: #e7eedb;
+  --story-bg: #234b3b;
+  --story-text: #e2ead5;
+  --story-muted: #bed0b2;
+  --story-accent: #a5c089;
+  --overlay: #10231ccc;
+  --green: var(--primary);
+  --muted: var(--muted-foreground);
+  --amber: var(--warning-text);
+  --paper: var(--card);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #101914;
+  --foreground: #e2eae1;
+  --card: #18231c;
+  --sidebar-surface: #141f18;
+  --secondary: #223025;
+  --subtle: #1b281f;
+  --primary: #a1cda7;
+  --primary-foreground: #102719;
+  --primary-hover: #b5ddba;
+  --accent: #2d4131;
+  --accent-foreground: #c4e0b7;
+  --muted-foreground: #a8b6a4;
+  --icon-muted: #95ab8b;
+  --border: #354238;
+  --input: #48584a;
+  --ring: #91bf9a;
+  --destructive: #f39689;
+  --warning-bg: #30291b;
+  --warning-border: #584a2c;
+  --warning-text: #e1bd73;
+  --danger-bg: #342320;
+  --danger-border: #68433b;
+  --danger-text: #f0aaa0;
+  --success-bg: #253729;
+  --success-border: #405e45;
+  --success-text: #afd0a5;
+  --info-bg: #21322e;
+  --info-text: #a0c9c0;
+  --chart-line: #a1cda7;
+  --chart-bar: #82a776;
+  --chart-bar-alt: #afc393;
+  --brand-bg: #33513c;
+  --brand-text: #e7eedb;
+  --story-bg: #172d22;
+  --story-text: #e2ead5;
+  --story-muted: #b2c4a7;
+  --story-accent: #a5c089;
+  --overlay: #030a07cc;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Printing a passport always uses the light palette. */
+@media print {
+  :root {
+    color-scheme: light;
+    --background: #fff;
+    --foreground: #000;
+    --card: #fff;
+    --secondary: #f1f1f1;
+    --subtle: #fff;
+    --muted-foreground: #444;
+    --border: #ccc;
+    --primary: #275e49;
+    --chart-line: #275e49;
+  }
+}

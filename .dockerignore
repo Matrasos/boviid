@@ -1,0 +1,15 @@
+.git
+.env
+local-access.txt
+**/node_modules
+**/__pycache__
+**/*.sqlite3
+**/*.xlsx
+frontend/dist
+.21st
+**/*.dump
+**/*.sql
+**/*.csv
+**/*.tsv
+**/*.key
+**/*.pem

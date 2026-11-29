@@ -1,0 +1,69 @@
+import type { ReactNode } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { User } from "@/types";
+
+export const can = (user: User, right: string) =>
+  user.permissions.includes(right);
+export function Window({
+  title,
+  description,
+  children,
+  onClose,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="workflow-dialog sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+}
+export function ErrorMessage({ text }: { text: string }) {
+  return text ? (
+    <p className="error" role="alert">
+      {text}
+    </p>
+  ) : null;
+}
+export function TextField({
+  label,
+  name,
+  value,
+  onChange,
+  ...props
+}: {
+  label: string;
+  name: string;
+  value: string;
+  onChange: (v: string) => void;
+} & Omit<React.ComponentProps<typeof Input>, "onChange">) {
+  return (
+    <div className="field">
+      <Label htmlFor={name}>{label}</Label>
+      <Input
+        id={name}
+        name={name}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        {...props}
+      />
+    </div>
+  );
+}
