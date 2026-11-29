@@ -2,10 +2,21 @@
 
 An operational cattle-records application in Russian. React, TypeScript, Vite, Django and PostgreSQL. The audience is farm staff: zootechnicians, veterinarians, operators and managers.
 
-- Light neutral surfaces and a dark forest palette; semantic tokens for surfaces, controls, statuses and charts. Theme toggle on login and in the app header; saved preference, otherwise system theme.
+- User-approved milk light surfaces (#f5f3ee background, #fcfbf7 card) and graphite dark surfaces (#191a1d background, #25262a card), with blue accents (#355cdb light, #91acff dark). Semantic tokens for surfaces, controls, statuses and charts. Theme toggle on login and in the app header; saved preference, otherwise system theme.
 - Local Golos Text fonts and Lucide icons. No external font requests.
 - Persistent desktop navigation, mobile menu, scrollable tables, shadcn labelled forms, Radix dialog focus containment and keyboard-accessible tabs.
 - Expose source dates, uncertainty and permissions. Card counts are not verified herd counts.
 - Never present test-day milk observations as total lactation production or an elapsed waiting period as veterinary clearance.
 
 The 21st catalog was unavailable without sign-in. The interface now uses official shadcn/ui primitives installed via its CLI: Button, Badge, Input, Label, Dialog, NativeSelect, Table, Checkbox and Tabs. App layout lives in frontend/src/style.css; shared light/dark tokens in frontend/src/theme.css. Verified in Chrome on desktop and phone sizes.
+
+## Selected redesign, 30 November 2026
+
+The user approved the blue palette and requested a substantial layout/component redesign. The application now uses grouped collapsible navigation, a Cmd/Ctrl+K command search, a task-oriented bento overview, table/card registry views, a layered ID card, focused passport actions and a dated event timeline. Added official shadcn Card, Command, DropdownMenu, Sheet, Tooltip and Chart components. New composition rules are in `frontend/src/redesign.css`; shared React compositions are in `frontend/src/components/`. Original functionality, permission checks, source data and uncertainty remain intact.
+
+Reference patterns inspected:
+- [Shadcn Admin tasks](https://shadcn-admin.netlify.app/tasks), [users](https://shadcn-admin.netlify.app/users), [display settings](https://shadcn-admin.netlify.app/settings/display): navigation, compact toolbars, secondary actions and settings.
+- [Untitled UI dashboards](https://www.untitledui.com/components/dashboards), [tables](https://www.untitledui.com/components/tables), [activity feeds](https://www.untitledui.com/components/activity-feeds): hierarchy, light/dark pairs and readable operational data.
+- [Finor](https://dribbble.com/shots/26739846-Finor-Dashboard-UI-Modern-Finance-Management-Web-App-Design): rounded bento composition and layered cards; adapted as an animal ID card, with no finance-specific data.
+
+No paid kit assets or invented farm metrics are included. 21st search still requires authentication; local `21st review` is available. Charts use actual stored observations; preserve the distinction between linked records and verified identity, and between test-day milk and lactation totals. Depth is restrained and does not move readable content. Respect reduced motion and maintain keyboard focus.

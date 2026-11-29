@@ -1,0 +1,420 @@
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  LayoutDashboard,
+  CalendarDays,
+  Tag,
+  ClipboardList,
+  ShieldAlert,
+  Milk,
+  History,
+  Users,
+  Upload,
+  Search,
+  PanelLeftClose,
+  PanelLeftOpen,
+  LogOut,
+  ChevronRight,
+  Building2,
+  Menu,
+  ArrowUpRight,
+} from "lucide-react";
+import { api, message } from "@/api";
+import type { Animal, Page, User } from "@/types";
+import { can } from "./workflow-ui";
+import { Button } from "./ui/button";
+import { ThemeToggle } from "./theme-toggle";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogHeader,
+} from "./ui/dialog";
+import {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandGroup,
+  CommandItem,
+} from "./ui/command";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "./ui/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./ui/tooltip";
+
+export const nav = [
+  ["overview", "Рабочий стол", LayoutDashboard],
+  ["animals", "Животные", Tag],
+  ["operations", "План и контроль", CalendarDays],
+  ["events", "Журнал событий", ClipboardList],
+  ["holds", "Контроль молока", Milk],
+  ["issues", "Проверка данных", ShieldAlert],
+  ["staff", "Сотрудники и роли", Users],
+  ["audit", "История действий", History],
+  ["imports", "Исходные данные", Upload],
+] as const;
+export const navAccess: Record<string, string> = {
+  overview: "overview.view",
+  animals: "animals.view",
+  operations: "tasks.view",
+  events: "events.view",
+  holds: "holds.view",
+  issues: "issues.view",
+  staff: "users.manage",
+  audit: "audit.view",
+  imports: "imports.manage",
+};
+const groups = [
+  {
+    title: "Хозяйство",
+    keys: ["overview", "animals", "operations", "events", "holds"],
+  },
+  { title: "Управление", keys: ["issues", "staff", "audit", "imports"] },
+];
+
+function SearchPalette({ user, close }: { user: User; close: () => void }) {
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState<Animal[]>([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const allowed = can(user, "animals.view");
+  useEffect(() => {
+    setResults([]);
+    setError("");
+    if (!q.trim() || !allowed) {
+      setLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setLoading(true);
+    const timer = setTimeout(() => {
+      api<Page<Animal>>("/animals/?q=" + encodeURIComponent(q.trim()), {
+        signal: controller.signal,
+      })
+        .then((data) => {
+          setResults(data.results.slice(0, 7));
+          setLoading(false);
+        })
+        .catch((e) => {
+          if (e.name !== "AbortError") {
+            setError(message(e));
+            setLoading(false);
+          }
+        });
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q, allowed]);
+  function open(path: string) {
+    location.hash = path;
+    close();
+  }
+  const sections = nav.filter(
+    ([key, title]) =>
+      can(user, navAccess[key]) &&
+      title.toLocaleLowerCase().includes(q.toLocaleLowerCase().trim()),
+  );
+  return (
+    <Command shouldFilter={false} className="global-command">
+      <CommandInput
+        aria-label="Поиск по бирке или разделу"
+        placeholder={
+          allowed ? "Бирка, инвентарный номер или раздел…" : "Название раздела…"
+        }
+        value={q}
+        onValueChange={setQ}
+      />
+      <CommandList>
+        {loading && (
+          <p className="command-message" role="status">
+            Ищем в реестре…
+          </p>
+        )}
+        {error && (
+          <p className="command-message text-destructive" role="alert">
+            {error}
+          </p>
+        )}
+        {results.length > 0 && (
+          <CommandGroup heading="Животные">
+            {results.map((a) => (
+              <CommandItem
+                key={a.id}
+                value={a.id}
+                onSelect={() => open("animals/" + a.id)}
+              >
+                <Tag />
+                <span className="command-animal">
+                  <strong>{a.inj || "Бирка не указана"}</strong>
+                  <small>
+                    Инв. № {a.inventory} · {a.name || a.group || a.status}
+                  </small>
+                </span>
+                <ArrowUpRight className="ml-auto" />
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+        {sections.length > 0 && (
+          <CommandGroup heading="Разделы">
+            {sections.map(([key, title, Icon]) => (
+              <CommandItem key={key} value={key} onSelect={() => open(key)}>
+                <Icon />
+                {title}
+                <ChevronRight className="ml-auto" />
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+        {!loading && !error && !results.length && !sections.length && (
+          <p className="command-message">
+            Ничего не найдено. Проверьте номер или название.
+          </p>
+        )}
+      </CommandList>
+      <div className="command-footer">
+        <span>↑ ↓ выбрать · Enter открыть</span>
+        <span>Esc закрыть</span>
+      </div>
+    </Command>
+  );
+}
+
+export function AppShell({
+  user,
+  route,
+  onLogout,
+  children,
+}: {
+  user: User;
+  route: string;
+  onLogout: () => void;
+  children: ReactNode;
+}) {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("boviid-sidebar") === "compact";
+    } catch {
+      return false;
+    }
+  });
+  const [mobile, setMobile] = useState(false);
+  const [search, setSearch] = useState(false);
+  const section = route.split(/[/?]/)[0];
+  const title = route.startsWith("animals/")
+    ? "Паспорт животного"
+    : nav.find((n) => n[0] === section)?.[1] || "BoviID";
+  useEffect(() => {
+    setMobile(false);
+    setSearch(false);
+  }, [route]);
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearch((s) => !s);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+  const toggle = () => {
+    setCollapsed((v) => {
+      try {
+        localStorage.setItem("boviid-sidebar", v ? "full" : "compact");
+      } catch {}
+      return !v;
+    });
+  };
+  const navigation = (compact: boolean) => (
+    <>
+      <a
+        href={
+          "#" +
+          (nav.find(([key]) => can(user, navAccess[key]))?.[0] || "overview")
+        }
+        className="brand"
+        aria-label="BoviID — начало"
+      >
+        <span className="brand-mark">
+          <Tag size={22} />
+        </span>
+        <span className="nav-label">
+          BoviID<span className="brand-caption">Управление стадом</span>
+        </span>
+      </a>
+      <div className="farm">
+        <span className="farm-symbol">
+          <Building2 size={18} />
+        </span>
+        <div className="nav-label">
+          <strong>Моё хозяйство</strong>
+          <small>Единый учёт животных</small>
+        </div>
+      </div>
+      <nav aria-label="Основная навигация">
+        {groups.map((group) => {
+          const links = nav.filter(
+            ([key]) => group.keys.includes(key) && can(user, navAccess[key]),
+          );
+          return (
+            links.length > 0 && (
+              <div className="nav-group" key={group.title}>
+                <div className="nav-caption">{group.title}</div>
+                {links.map(([key, text, Icon]) => (
+                  <Tooltip key={key}>
+                    <TooltipTrigger asChild>
+                      <a
+                        href={"#" + key}
+                        className={section === key ? "active" : ""}
+                        aria-current={section === key ? "page" : undefined}
+                        aria-label={text}
+                      >
+                        <Icon size={19} />
+                        <span className="nav-label">{text}</span>
+                        {section === key && <span className="nav-active-dot" />}
+                      </a>
+                    </TooltipTrigger>
+                    {compact && (
+                      <TooltipContent side="right">{text}</TooltipContent>
+                    )}
+                  </Tooltip>
+                ))}
+              </div>
+            )
+          );
+        })}
+      </nav>
+      <div className="sidebar-bottom">
+        <div className="sidebar-tip nav-label">
+          <ShieldAlert size={16} />
+          <span>Спорные данные подтверждает главный администратор</span>
+        </div>
+        <div className="user">
+          <span className="user-avatar">
+            {(user.full_name || user.username).slice(0, 1).toUpperCase()}
+          </span>
+          <div className="nav-label">
+            <strong>{user.full_name || user.username}</strong>
+            <small>{user.role_name}</small>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            title="Выйти"
+            aria-label="Выйти"
+            onClick={onLogout}
+          >
+            <LogOut size={17} />
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+  return (
+    <TooltipProvider delayDuration={250}>
+      <div
+        className={"app redesigned-app" + (collapsed ? " sidebar-compact" : "")}
+      >
+        <a
+          className="skip-link"
+          href="#main-content"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("main-content")?.focus();
+          }}
+        >
+          Перейти к содержимому
+        </a>
+        <aside className="sidebar desktop-sidebar">
+          {navigation(collapsed)}
+        </aside>
+        <Sheet open={mobile} onOpenChange={setMobile}>
+          <SheetContent side="left" className="mobile-sidebar">
+            <SheetTitle className="sr-only">Меню BoviID</SheetTitle>
+            <SheetDescription className="sr-only">
+              Разделы, доступные вашей роли
+            </SheetDescription>
+            {navigation(false)}
+          </SheetContent>
+        </Sheet>
+        <div className="workspace">
+          <header className="app-header">
+            <div className="header-start">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="desktop-sidebar-toggle"
+                aria-label={collapsed ? "Развернуть меню" : "Свернуть меню"}
+                onClick={toggle}
+              >
+                {collapsed ? (
+                  <PanelLeftOpen size={19} />
+                ) : (
+                  <PanelLeftClose size={19} />
+                )}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="mobile-menu"
+                aria-label="Открыть меню"
+                onClick={() => setMobile(true)}
+              >
+                <Menu size={21} />
+              </Button>
+              <span className="breadcrumb">
+                Хозяйство <ChevronRight size={14} />
+                <strong>{title}</strong>
+              </span>
+            </div>
+            <div className="header-tools">
+              <Button
+                variant="outline"
+                className="global-search-trigger"
+                onClick={() => setSearch(true)}
+                aria-label="Поиск по бирке или разделу"
+              >
+                <Search size={17} />
+                <span>Поиск</span>
+                <kbd>Ctrl K</kbd>
+              </Button>
+              <ThemeToggle />
+              <span className="header-avatar" title={user.role_name}>
+                {(user.full_name || user.username).slice(0, 1).toUpperCase()}
+              </span>
+            </div>
+          </header>
+          <main className="content" id="main-content" tabIndex={-1}>
+            {children}
+            <footer>
+              <span>BoviID</span>
+              <span>История животного начинается с точной записи.</span>
+            </footer>
+          </main>
+        </div>
+        <Dialog open={search} onOpenChange={setSearch}>
+          <DialogContent
+            className="search-dialog sm:max-w-xl"
+            showCloseButton={false}
+          >
+            <DialogHeader className="sr-only">
+              <DialogTitle>Быстрый поиск</DialogTitle>
+              <DialogDescription>
+                Найдите животное или перейдите в доступный раздел.
+              </DialogDescription>
+            </DialogHeader>
+            {search && (
+              <SearchPalette user={user} close={() => setSearch(false)} />
+            )}
+          </DialogContent>
+        </Dialog>
+      </div>
+    </TooltipProvider>
+  );
+}

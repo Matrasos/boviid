@@ -26,10 +26,10 @@
   "design": {
     "colorMode": "light and dark",
     "colors": {
-      "primary": "#275e49",
-      "background": "#f5f7f4",
-      "surface": "#ffffff",
-      "text": "#263d34"
+      "primary": "#355cdb",
+      "background": "#f5f3ee",
+      "surface": "#fcfbf7",
+      "text": "#292a2d"
     },
     "typography": {
       "family": "Golos Text",
@@ -51,7 +51,14 @@
       "NativeSelect",
       "Table",
       "Checkbox",
-      "Tabs"
+      "Tabs",
+      "Card",
+      "Chart",
+      "Command",
+      "DropdownMenu",
+      "Sheet",
+      "Tooltip",
+      "Skeleton"
     ],
     "preferredPrimitives": [
       "shadcn/ui"
@@ -74,7 +81,8 @@
   "decisions": [
     "21st catalog access unavailable without sign-in; interface implemented from project context with local components.",
     "User requested light/dark switching and shadcn/ui. Official components installed with the shadcn CLI and adapted to existing spacing. Semantic CSS tokens cover all screens, graphs and statuses. Persist explicit preference in boviid-theme; otherwise follow OS changes. Apply preference before React loads.",
-    "Daily operations first: tag-led passport and search; explicit chief-admin identity review; grouped section/action checkbox matrix for four prescribed roles, chief administrator and custom roles. Reuse shadcn primitives and existing light/dark tokens."
+    "Daily operations first: tag-led passport and search; explicit chief-admin identity review; grouped section/action checkbox matrix for four prescribed roles, chief administrator and custom roles. Reuse shadcn primitives and existing light/dark tokens.",
+    "2026-11-30: User selected milk light surfaces, graphite dark surfaces and blue accent. Redesign uses grouped collapsible navigation, permission-aware command search, bento overview, table/card registry views, a layered animal ID card, focused action menus and responsive Recharts. Reference patterns: Shadcn Admin tasks/users/settings, Untitled UI tables/activity feeds/dashboards, Finor card composition. Data and role checks preserved; no synthetic metrics."
   ],
   "evidence": [],
   "generatedAt": "2026-11-29T08:09:29.776Z"

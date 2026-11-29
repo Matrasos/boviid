@@ -426,7 +426,10 @@ function TaskList({ user }: { user: User }) {
   const [page, setPage] = useState(1),
     [q, setQ] = useState(""),
     [status, setStatus] = useState("active"),
-    [mine, setMine] = useState(false),
+    [mine, setMine] = useState(
+      new URLSearchParams(location.hash.split("?")[1] || "").get("mine") ===
+        "1",
+    ),
     [due, setDue] = useState(""),
     [selected, setSelected] = useState<{ task: Task; action: string } | null>(
       null,
@@ -565,9 +568,6 @@ function TaskList({ user }: { user: User }) {
                     <Badge variant="outline">Высокий приоритет</Badge>
                   )}
                   <Badge variant="secondary">{statusNames[t.status]}</Badge>
-                  {t.priority === "high" && (
-                    <Badge variant="outline">Высокий приоритет</Badge>
-                  )}
                   {t.overdue && <Badge variant="destructive">Просрочено</Badge>}
                 </div>
               </div>

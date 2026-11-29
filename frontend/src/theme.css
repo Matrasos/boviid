@@ -21,32 +21,32 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: 5px;
-  --radius-md: 7px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
 }
 
 /* Semantic tokens shared by the existing screens and shadcn/ui primitives. */
 :root,
 .light {
   color-scheme: light;
-  --background: #f5f7f4;
-  --foreground: #263d34;
-  --card: #ffffff;
-  --sidebar-surface: #fbfcf9;
-  --secondary: #f0f3eb;
-  --subtle: #f8faf5;
-  --primary: #275e49;
+  --background: #f5f3ee;
+  --foreground: #292a2d;
+  --card: #fcfbf7;
+  --sidebar-surface: #eeece6;
+  --secondary: #ece9e2;
+  --subtle: #f7f5f0;
+  --primary: #355cdb;
   --primary-foreground: #ffffff;
-  --primary-hover: #194c37;
-  --accent: #e9efdf;
-  --accent-foreground: #3b5c31;
-  --muted-foreground: #66735f;
-  --icon-muted: #829474;
-  --border: #e0e6dc;
-  --input: #cbd5c5;
-  --ring: #6f9d80;
+  --primary-hover: #2849bb;
+  --accent: #e7ecfb;
+  --accent-foreground: #294bb8;
+  --muted-foreground: #686763;
+  --icon-muted: #7b7c83;
+  --border: #e3e0d8;
+  --input: #d3d0c8;
+  --ring: #6180e6;
   --destructive: #ab4339;
   --warning-bg: #fcf6e9;
   --warning-border: #eee3c9;
@@ -57,42 +57,47 @@
   --success-bg: #eaf3e8;
   --success-border: #d8e6d3;
   --success-text: #3f704a;
-  --info-bg: #edf4f2;
-  --info-text: #477a74;
-  --chart-line: #27775e;
-  --chart-bar: #93a77c;
-  --chart-bar-alt: #657e56;
-  --brand-bg: #274f3d;
-  --brand-text: #e7eedb;
-  --story-bg: #234b3b;
-  --story-text: #e2ead5;
-  --story-muted: #bed0b2;
-  --story-accent: #a5c089;
-  --overlay: #10231ccc;
+  --info-bg: #e9effb;
+  --info-text: #385ea6;
+  --chart-line: #355cdb;
+  --chart-bar: #5979e1;
+  --chart-bar-alt: #94a9ed;
+  --brand-bg: #355cdb;
+  --brand-text: #ffffff;
+  --story-bg: #263e8f;
+  --story-text: #f8f8ff;
+  --story-muted: #cbd5f6;
+  --story-accent: #d0dcff;
+  --overlay: #10131f99;
   --green: var(--primary);
   --muted: var(--muted-foreground);
   --amber: var(--warning-text);
   --paper: var(--card);
+  --chart-muted: #dcdfe9;
+  --surface-shadow: 0 2px 3px #20243003, 0 8px 24px #20243004;
+  --hero: #355cdb;
+  --hero-text: #ffffff;
+  --hero-muted: #dce5ff;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #101914;
-  --foreground: #e2eae1;
-  --card: #18231c;
-  --sidebar-surface: #141f18;
-  --secondary: #223025;
-  --subtle: #1b281f;
-  --primary: #a1cda7;
-  --primary-foreground: #102719;
-  --primary-hover: #b5ddba;
-  --accent: #2d4131;
-  --accent-foreground: #c4e0b7;
-  --muted-foreground: #a8b6a4;
-  --icon-muted: #95ab8b;
-  --border: #354238;
-  --input: #48584a;
-  --ring: #91bf9a;
+  --background: #191a1d;
+  --foreground: #f2f0eb;
+  --card: #25262a;
+  --sidebar-surface: #1e1f22;
+  --secondary: #303136;
+  --subtle: #292a2f;
+  --primary: #91acff;
+  --primary-foreground: #17264f;
+  --primary-hover: #b0c2ff;
+  --accent: #2c3550;
+  --accent-foreground: #b0c3ff;
+  --muted-foreground: #b5b3ae;
+  --icon-muted: #9a9ba6;
+  --border: #3b3c40;
+  --input: #505156;
+  --ring: #91acff;
   --destructive: #f39689;
   --warning-bg: #30291b;
   --warning-border: #584a2c;
@@ -103,18 +108,23 @@
   --success-bg: #253729;
   --success-border: #405e45;
   --success-text: #afd0a5;
-  --info-bg: #21322e;
-  --info-text: #a0c9c0;
-  --chart-line: #a1cda7;
-  --chart-bar: #82a776;
-  --chart-bar-alt: #afc393;
-  --brand-bg: #33513c;
-  --brand-text: #e7eedb;
-  --story-bg: #172d22;
-  --story-text: #e2ead5;
-  --story-muted: #b2c4a7;
-  --story-accent: #a5c089;
-  --overlay: #030a07cc;
+  --info-bg: #28334a;
+  --info-text: #aac6fa;
+  --chart-line: #91acff;
+  --chart-bar: #91acff;
+  --chart-bar-alt: #6579ae;
+  --brand-bg: #91acff;
+  --brand-text: #17264f;
+  --story-bg: #233365;
+  --story-text: #f2f4ff;
+  --story-muted: #c0ccec;
+  --story-accent: #acc2ff;
+  --overlay: #090b13b8;
+  --chart-muted: #424958;
+  --surface-shadow: 0 2px 5px #00000014, 0 10px 28px #00000012;
+  --hero: #344f9d;
+  --hero-text: #f8faff;
+  --hero-muted: #d6e0ff;
 }
 
 @layer base {
@@ -137,7 +147,7 @@
     --subtle: #fff;
     --muted-foreground: #444;
     --border: #ccc;
-    --primary: #275e49;
-    --chart-line: #275e49;
+    --primary: #355cdb;
+    --chart-line: #355cdb;
   }
 }

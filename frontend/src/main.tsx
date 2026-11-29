@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useId, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  LayoutDashboard,
   Tag,
   ClipboardList,
   ShieldAlert,
   Upload,
-  History,
-  LogOut,
   Search,
   Plus,
   ArrowUpRight,
@@ -16,17 +13,22 @@ import {
   ChevronRight,
   Download,
   Printer,
-  Menu,
   Check,
   AlertCircle,
   Milk,
   FileSpreadsheet,
   LoaderCircle,
   ArrowRight,
-  Leaf,
   Pencil,
   CalendarDays,
-  Users,
+  List,
+  LayoutGrid,
+  MoreHorizontal,
+  Stethoscope,
+  Syringe,
+  Truck,
+  Baby,
+  Dna,
 } from "lucide-react";
 import { api, post, useData, message, fmt, day, num, today } from "./api";
 import type {
@@ -73,6 +75,25 @@ import "@fontsource/golos-text/600.css";
 import "./theme.css";
 import "./style.css";
 import "./workflow.css";
+import "./redesign.css";
+import { AppShell, nav, navAccess } from "@/components/app-shell";
+import type { DashboardData } from "@/components/dashboard-view";
+const DashboardView = React.lazy(() =>
+  import("@/components/dashboard-view").then((m) => ({
+    default: m.DashboardView,
+  })),
+);
+import { PassportIdentity, AnimalCards } from "@/components/passport-identity";
+const MilkTrend = React.lazy(() =>
+  import("@/components/milk-trend").then((m) => ({ default: m.MilkTrend })),
+);
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import {
   CalfFields,
   newCalf,
@@ -83,7 +104,7 @@ import {
 } from "./event-controls";
 import type { CalfDraft } from "./event-controls";
 import { StaffPage } from "./management";
-import { OperationsPage, OperationsSummary, TaskForm } from "./operations";
+import { OperationsPage, TaskForm } from "./operations";
 import {
   AnimalPicker,
   ReportIssue,
@@ -143,28 +164,6 @@ const labels: Record<string, string> = {
   departure_type: "Вид выбытия",
   act: "Номер акта",
   last_dose: "Фактическая последняя доза",
-};
-const nav = [
-  ["overview", "Рабочий стол", LayoutDashboard],
-  ["operations", "План и контроль", CalendarDays],
-  ["animals", "Животные", Tag],
-  ["events", "Журнал событий", ClipboardList],
-  ["issues", "Проверка данных", ShieldAlert],
-  ["holds", "Контроль молока", Milk],
-  ["audit", "История действий", History],
-  ["staff", "Сотрудники и роли", Users],
-  ["imports", "Исходные данные", Upload],
-] as const;
-const navAccess: Record<string, string> = {
-  overview: "overview.view",
-  operations: "tasks.view",
-  animals: "animals.view",
-  events: "events.view",
-  issues: "issues.view",
-  holds: "holds.view",
-  audit: "audit.view",
-  staff: "users.manage",
-  imports: "imports.manage",
 };
 const go = (route: string) => {
   location.hash = route;
@@ -396,7 +395,7 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
       <div className="login-story">
         <div className="brand">
           <span className="brand-mark">
-            <Leaf size={24} />
+            <Tag size={24} />
           </span>
           BoviID
         </div>
@@ -415,7 +414,24 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
             От первой записи до последнего события.
           </p>
         </div>
-        <span className="login-caption">Кейс 01 · Рабочий прототип</span>
+        <div className="login-passport-stack" aria-hidden="true">
+          <div className="login-passport-back" />
+          <div className="login-passport-front">
+            <Tag size={28} />
+            <span>Цифровой паспорт</span>
+            <strong>
+              Вся история.
+              <br />
+              Одна карточка.
+            </strong>
+            <div>
+              <span>Происхождение</span>
+              <span>Здоровье</span>
+              <span>Продуктивность</span>
+            </div>
+          </div>
+        </div>
+        <span className="login-caption">BoviID · Единый учёт животных</span>
       </div>
       <div className="login-form">
         <div className="login-theme-control">
@@ -468,8 +484,9 @@ function DailyActions({ user, onSaved }: { user: User; onSaved: () => void }) {
     <section className="panel daily-actions">
       <div className="section-head">
         <div>
-          <h2>Что нужно сделать?</h2>
-          <p>Найдите бирку, чтобы открыть паспорт и историю животного.</p>
+          <span className="section-kicker">Быстрое действие</span>
+          <h2>Найти животное</h2>
+          <p>Бирка, номер или кличка — и вся история перед вами.</p>
         </div>
         {user.write_kinds.length > 0 && (
           <Button
@@ -484,6 +501,9 @@ function DailyActions({ user, onSaved }: { user: User; onSaved: () => void }) {
         )}
       </div>
       <AnimalPicker onChoose={(a) => go("animals/" + a.id)} />
+      <a className="daily-registry-link" href="#animals">
+        Открыть весь реестр <ArrowRight size={16} />
+      </a>
       {saved && (
         <p role="status" className="success">
           Событие сохранено в истории животного и журнале действий.
@@ -520,137 +540,23 @@ function DailyActions({ user, onSaved }: { user: User; onSaved: () => void }) {
 }
 function Overview({ user }: { user: User }) {
   const [rev, setRev] = useState(0);
-  const { data: d, error, loading } = useData<any>("/dashboard/", rev);
-  if (loading && !d) return <Loading />;
+  const { data, error, loading } = useData<DashboardData>("/dashboard/", rev);
+  if (loading && !data) return <Loading />;
   if (error) return <ErrorBox text={error} />;
+  if (!data) return null;
   return (
-    <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">ХОЗЯЙСТВО / ОБЗОР</div>
-          <h1>Рабочий стол</h1>
-          <p>Найти животное, внести событие и проверить состояние стада.</p>
-        </div>
-        <Button onClick={() => go("animals")}>
-          <Tag size={17} /> Открыть реестр
-        </Button>
-      </div>
-      {can(user, "animals.view") && (
-        <DailyActions user={user} onSaved={() => setRev((x) => x + 1)} />
-      )}
-      {can(user, "tasks.view") && <OperationsSummary />}
-      <div className="stats">
-        {[
-          [
-            "Карточки в реестре",
-            d.animals,
-            "Включая выбывших животных",
-            "animals",
-          ],
-          [
-            "Активные карточки",
-            d.active,
-            "По текущему статусу в учёте",
-            "animals",
-          ],
-          ["На проверке", d.issues, "Неоднозначности не скрыты", "issues"],
-          [
-            "События в истории",
-            d.events,
-            `${num(d.unlinked)} пока без связи с карточкой`,
-            "events",
-          ],
-        ].map(([title, n, sub, path], i) => (
-          <button
-            key={String(title)}
-            className={"stat " + (i === 2 ? "attention" : "")}
-            onClick={() => go(String(path))}
-          >
-            <div>
-              {title}
-              <ArrowUpRight size={17} />
-            </div>
-            <strong>{num(Number(n))}</strong>
-            <small>{sub}</small>
-          </button>
-        ))}
-      </div>
-      <div className="grid-two">
-        <section className="panel">
-          <div className="section-head">
-            <div>
-              <h2>Распределение по группам</h2>
-              <p>Активные карточки из реестра</p>
-            </div>
-            <Badge>{d.groups.length} групп</Badge>
-          </div>
-          {d.groups.length ? (
-            d.groups.map((g: any) => (
-              <div className="group-row" key={g.group}>
-                <span>{g.group || "Группа не указана"}</span>
-                <div className="bar">
-                  <div
-                    style={{
-                      width: `${Math.max(2, (g.count / Math.max(...d.groups.map((x: any) => x.count))) * 100)}%`,
-                    }}
-                  />
-                </div>
-                <strong>{num(g.count)}</strong>
-              </div>
-            ))
-          ) : (
-            <Empty hint="Добавьте животных в реестр или обратитесь к администратору." />
-          )}
-          <div className="panel-note">
-            Повторяющиеся идентификаторы ещё требуют сверки. Число карточек
-            может отличаться от фактического поголовья.
-          </div>
-        </section>
-        <section className="panel">
-          <div className="section-head">
-            <div>
-              <h2>Что требует внимания</h2>
-              <p>Проверяем причины, сохраняем оригиналы</p>
-            </div>
-            <ShieldAlert size={20} />
-          </div>
-          {d.issue_categories.map((x: any) => (
-            <button
-              className="issue-summary"
-              key={x.category}
-              onClick={() => go("issues?category=" + x.category)}
-            >
-              <span>{categories[x.category] || x.category}</span>
-              <Badge tone="amber">{num(x.count)}</Badge>
-              <ChevronRight size={17} />
-            </button>
-          ))}
-          {!d.issue_categories.length && (
-            <Empty text="Открытых замечаний нет" />
-          )}
-          <div className="panel-note">
-            Связи и совпадения подтверждает главный администратор. Исправления
-            остаются в истории действий.
-          </div>
-        </section>
-      </div>
-      <section className="panel">
-        <div className="section-head">
-          <div>
-            <h2>Последние добавленные события</h2>
-            <p>Новые записи сотрудников и ранее собранная история</p>
-          </div>
-          <UiButton
-            variant="link"
-            className="text-btn h-auto px-0 py-1 text-xs"
-            onClick={() => go("events")}
-          >
-            Весь журнал <ArrowRight size={16} />
-          </UiButton>
-        </div>
-        <EventRows events={d.recent_events} user={user} />
-      </section>
-    </>
+    <React.Suspense fallback={<Loading />}>
+      <DashboardView
+        data={data}
+        user={user}
+        daily={
+          <DailyActions user={user} onSaved={() => setRev((x) => x + 1)} />
+        }
+        events={
+          <EventRows events={data.recent_events.slice(0, 4)} user={user} />
+        }
+      />
+    </React.Suspense>
   );
 }
 
@@ -716,11 +622,13 @@ function AnimalTable({ animals }: { animals: Animal[] }) {
   );
 }
 function Animals({ user }: { user: User }) {
-  const [q, setQ] = useState(""),
-    [search, setSearch] = useState(""),
-    [status, setStatus] = useState(""),
-    [group, setGroup] = useState(""),
-    [review, setReview] = useState(false),
+  const initial = new URLSearchParams(location.hash.split("?")[1] || "");
+  const [view, setView] = useState("table");
+  const [q, setQ] = useState(initial.get("q") || ""),
+    [search, setSearch] = useState(initial.get("q") || ""),
+    [status, setStatus] = useState(initial.get("status") || ""),
+    [group, setGroup] = useState(initial.get("group") || ""),
+    [review, setReview] = useState(initial.get("review") === "1"),
     [n, setN] = useState(1),
     [create, setCreate] = useState(false),
     [rev, setRev] = useState(0);
@@ -769,7 +677,33 @@ function Animals({ user }: { user: User }) {
           )}
         </div>
       </div>
-      <section className="panel no-pad">
+      <section className="panel no-pad registry-panel">
+        <div className="registry-toolbar">
+          <div>
+            <strong>Реестр животных</strong>
+            <span>Карточки и история вашего стада</span>
+          </div>
+          <div className="view-switch" role="group" aria-label="Вид реестра">
+            <UiButton
+              variant="ghost"
+              size="sm"
+              aria-pressed={view === "table"}
+              onClick={() => setView("table")}
+            >
+              <List size={16} />
+              Таблица
+            </UiButton>
+            <UiButton
+              variant="ghost"
+              size="sm"
+              aria-pressed={view === "cards"}
+              onClick={() => setView("cards")}
+            >
+              <LayoutGrid size={16} />
+              Карточки
+            </UiButton>
+          </div>
+        </div>
         <div className="filters">
           <label className="search">
             <Search size={18} />
@@ -818,11 +752,39 @@ function Animals({ user }: { user: User }) {
             <Label htmlFor="review-filter">Нужна проверка</Label>
           </div>
         </div>
+        {(q || status || group || review) && (
+          <div className="active-filters">
+            <span>
+              Фильтры:{" "}
+              {[q && `Поиск: ${q}`, status, group, review && "Нужна проверка"]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+            <UiButton
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setQ("");
+                setSearch("");
+                setStatus("");
+                setGroup("");
+                setReview(false);
+                setN(1);
+              }}
+            >
+              Сбросить
+            </UiButton>
+          </div>
+        )}
         <ErrorBox text={error} />
         {loading ? (
           <Loading />
         ) : data?.results.length ? (
-          <AnimalTable animals={data.results} />
+          view === "cards" ? (
+            <AnimalCards animals={data.results} />
+          ) : (
+            <AnimalTable animals={data.results} />
+          )
         ) : (
           <Empty
             text="Карточки не найдены"
@@ -1047,7 +1009,20 @@ function EventRows({ events, user }: { events: Event[]; user: User }) {
       {events.map((e) => (
         <div className="event-row" key={e.id}>
           <div className={"event-dot " + e.kind}>
-            <CalendarDays size={17} />
+            {React.createElement(
+              (
+                {
+                  milk: Milk,
+                  treatment: Stethoscope,
+                  vet: Syringe,
+                  movement: Truck,
+                  departure: ArrowUpRight,
+                  calving: Baby,
+                  insemination: Dna,
+                } as Record<string, typeof CalendarDays>
+              )[e.kind] || CalendarDays,
+              { size: 17 },
+            )}
           </div>
           <div className="event-body">
             <div className="event-title">
@@ -1080,7 +1055,7 @@ function EventRows({ events, user }: { events: Event[]; user: User }) {
                 className="text-btn h-auto px-0 py-1 text-xs"
                 onClick={() => setOpen(open === e.id ? null : e.id)}
               >
-                {open === e.id ? "Свернуть" : "Подробности"}
+                {open === e.id ? "Свернуть" : "Подробности и действия"}
               </UiButton>
               {e.animal_id && (
                 <UiButton
@@ -1103,7 +1078,7 @@ function EventRows({ events, user }: { events: Event[]; user: User }) {
                 ))}
               </div>
             )}
-            <EventActions event={e} user={user} />
+            {open === e.id && <EventActions event={e} user={user} />}
             {open === e.id && (
               <div className="event-details">
                 <dl>
@@ -1457,17 +1432,7 @@ function MilkChart({ data }: { data: Passport }) {
       p.milk_kg !== "" &&
       Number.isFinite(Number(p.milk_kg)),
   );
-  const vals = points.map((p) => Number(p.milk_kg)),
-    max = Math.max(10, ...vals) * 1.15,
-    minTime = points.length ? new Date(points[0].date).getTime() : 0,
-    maxTime = points.length ? new Date(points.at(-1)!.date).getTime() : 0;
-  const xy = points.map((p) => [
-    48 +
-      ((new Date(p.date).getTime() - minTime) /
-        Math.max(1, maxTime - minTime)) *
-        690,
-    185 - (Number(p.milk_kg) / max) * 155,
-  ]);
+  const vals = points.map((p) => Number(p.milk_kg));
   return (
     <>
       <div className="section-head">
@@ -1497,46 +1462,9 @@ function MilkChart({ data }: { data: Passport }) {
       )}
       {points.length ? (
         <>
-          <svg
-            viewBox="0 0 780 230"
-            className="milk-chart"
-            role="img"
-            aria-label={`График ${points.length} контрольных доек, от ${day(points[0].date)} до ${day(points.at(-1)!.date)}`}
-          >
-            {[0, 0.25, 0.5, 0.75, 1].map((n) => (
-              <g key={n}>
-                <line
-                  x1="48"
-                  x2="748"
-                  y1={185 - n * 155}
-                  y2={185 - n * 155}
-                  stroke="var(--border)"
-                />
-                <text x="36" y={190 - n * 155} textAnchor="end">
-                  {Math.round(max * n)}
-                </text>
-              </g>
-            ))}
-            <polyline
-              points={xy.map((p) => p.join(",")).join(" ")}
-              fill="none"
-              stroke="var(--chart-line)"
-              strokeWidth="2.5"
-            />
-            {xy.map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r="3.5" fill="var(--chart-line)">
-                <title>
-                  {day(points[i].date)}: {vals[i]} кг/сут.
-                </title>
-              </circle>
-            ))}
-            <text x="48" y="218">
-              {day(points[0].date)}
-            </text>
-            <text x="748" y="218" textAnchor="end">
-              {day(points.at(-1)!.date)}
-            </text>
-          </svg>
+          <React.Suspense fallback={<Loading />}>
+            <MilkTrend points={points} />
+          </React.Suspense>
           <div className="milk-summary">
             <span>
               <strong>{points.length}</strong> измерений
@@ -1583,91 +1511,84 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
       >
         <ArrowLeft size={16} /> Реестр животных
       </UiButton>
-      <div className="page-head">
+      <div className="page-head passport-page-head">
         <div>
-          <div className="eyebrow">ЦИФРОВОЙ ПАСПОРТ</div>
-          <h1>
-            {a.inj || "Бирка не указана"}{" "}
-            <span className="muted">{a.name}</span>
-          </h1>
+          <div className="eyebrow">Цифровой паспорт</div>
+          <h1>{a.name || a.inj || "Животное без бирки"}</h1>
           <div className="inline">
             <Badge
               tone={a.status.toLowerCase() === "в стаде" ? "green" : "neutral"}
             >
               {a.status}
             </Badge>
-            <span className="mono">Инв. № {a.inventory}</span>
             {a.needs_review && (
               <Badge tone="amber">Проверить идентификацию</Badge>
             )}
           </div>
         </div>
         <div className="actions">
-          {can(user, "passport.export") && (
-            <UiButton
-              variant="ghost"
-              size="icon"
-              className="icon-btn"
-              title="Печатать паспорт"
-              onClick={() =>
-                window.open(
-                  `/api/animals/${a.id}/report/`,
-                  "_blank",
-                  "noopener,noreferrer",
-                )
-              }
-            >
-              <Printer size={19} />
-            </UiButton>
-          )}
-          {can(user, "tasks.manage") && (
-            <Button secondary onClick={() => setPlanning(true)}>
-              <CalendarDays size={16} />
-              Запланировать
-            </Button>
-          )}
-          {can(user, "tasks.view") && (
-            <a className="text-btn" href={`#operations?animal=${a.id}`}>
-              Задачи животного
-            </a>
-          )}
-          {can(user, "animals.edit") && (
-            <UiButton
-              variant="ghost"
-              size="icon"
-              className="icon-btn"
-              title="Исправить карточку"
-              onClick={() => setEdit(true)}
-            >
-              <Pencil size={18} />
-            </UiButton>
-          )}
-          {can(user, "issues.flag") && (
-            <Button secondary onClick={() => setReport(true)}>
-              <ShieldAlert size={16} />
-              Отметить проблему
-            </Button>
-          )}
           {user.write_kinds.length > 0 && (
             <Button onClick={() => setEvent(true)}>
-              <Plus size={18} /> Добавить событие
+              <Plus size={18} />
+              Добавить событие
             </Button>
           )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <UiButton variant="outline" aria-label="Действия с паспортом">
+                <MoreHorizontal size={18} />
+                Действия
+              </UiButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-60">
+              {can(user, "animals.edit") && (
+                <DropdownMenuItem onSelect={() => setEdit(true)}>
+                  <Pencil size={16} />
+                  Исправить карточку
+                </DropdownMenuItem>
+              )}
+              {can(user, "tasks.manage") && (
+                <DropdownMenuItem onSelect={() => setPlanning(true)}>
+                  <CalendarDays size={16} />
+                  Запланировать задачу
+                </DropdownMenuItem>
+              )}
+              {can(user, "tasks.view") && (
+                <DropdownMenuItem
+                  onSelect={() => go(`operations?animal=${a.id}`)}
+                >
+                  <ClipboardList size={16} />
+                  Задачи животного
+                </DropdownMenuItem>
+              )}
+              {can(user, "passport.export") && (
+                <DropdownMenuItem
+                  onSelect={() =>
+                    window.open(
+                      `/api/animals/${a.id}/report/`,
+                      "_blank",
+                      "noopener,noreferrer",
+                    )
+                  }
+                >
+                  <Printer size={16} />
+                  Печатать паспорт
+                </DropdownMenuItem>
+              )}
+              {can(user, "issues.flag") && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => setReport(true)}>
+                    <ShieldAlert size={16} />
+                    Отметить проблему
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
-      <div className="passport-facts">
-        {[
-          ["Дата рождения", day(a.birth_date)],
-          ["Порода", a.breed],
-          ["Группа", a.group],
-          ["Происхождение", a.origin],
-        ].map(([k, v]) => (
-          <div key={k}>
-            <span>{k}</span>
-            <strong>{v || "—"}</strong>
-          </div>
-        ))}
-      </div>
+      <PassportIdentity animal={a} />
       {a.issues.length > 0 && (
         <div className="notice">
           <AlertCircle size={18} />
@@ -2475,7 +2396,6 @@ function AuditLog() {
 function App() {
   const [user, setUser] = useState<User | null>(null),
     [ready, setReady] = useState(false),
-    [mobile, setMobile] = useState(false),
     [logoutError, setLogoutError] = useState("");
   const route = useRoute(),
     [path, query = ""] = route.split("?"),
@@ -2487,7 +2407,6 @@ function App() {
       .finally(() => setReady(true));
   }, []);
   useEffect(() => {
-    setMobile(false);
     window.scrollTo(0, 0);
   }, [route]);
   useEffect(() => {
@@ -2515,169 +2434,78 @@ function App() {
   if (!ready) return <Loading />;
   if (!user) return <Login onLogin={setUser} />;
   return (
-    <div className="app">
-      <aside className={mobile ? "sidebar open" : "sidebar"}>
-        <a href="#overview" className="brand">
-          <span className="brand-mark">
-            <Leaf size={23} />
-          </span>
-          BoviID
-          <span className="brand-dot" />
-        </a>
-        <div className="farm">
-          <span className="farm-symbol">Х</span>
-          <div>
-            <strong>Хозяйство</strong>
-            <small>Единый учёт стада</small>
-          </div>
-          <Badge>01</Badge>
-        </div>
-        <div className="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-        <nav>
-          {nav
-            .filter(([key]) => can(user, navAccess[key]))
-            .map(([key, title, Icon]) => (
-              <a
-                href={"#" + key}
-                key={key}
-                className={section === key ? "active" : ""}
-              >
-                <Icon size={19} />
-                {title}
-              </a>
-            ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="pilot">
-            <span className="pilot-dot" /> Рабочий прототип
-            <span>Кейс BoviID</span>
-          </div>
-          <div className="user">
-            <span className="user-avatar">
-              {user.username[0].toUpperCase()}
-            </span>
-            <div>
-              <strong>{user.role_name}</strong>
-              <small>{user.username}</small>
-            </div>
-            <UiButton
-              variant="ghost"
-              size="icon"
-              title="Выйти"
-              className="icon-btn"
-              onClick={async () => {
-                try {
-                  await post("/logout/", {});
-                  setUser(null);
-                } catch (e) {
-                  setLogoutError(message(e));
-                }
-              }}
-            >
-              <LogOut size={17} />
-            </UiButton>
-          </div>
-        </div>
-      </aside>
-      {mobile && (
-        <button
-          className="scrim"
-          aria-label="Закрыть меню"
-          onClick={() => setMobile(false)}
-        />
-      )}
-      <div className="workspace">
-        <header>
-          <UiButton
-            variant="ghost"
-            size="icon"
-            className="icon-btn mobile-menu hidden max-[720px]:inline-flex"
-            aria-label="Открыть меню"
-            onClick={() => setMobile(!mobile)}
-          >
-            <Menu size={21} />
-          </UiButton>
-          <span>
-            {nav.find((n) => n[0] === section)?.[1] || "Паспорт животного"}
-          </span>
-          <div>
-            <span className="header-date">
-              {new Date().toLocaleDateString("ru-RU", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
-            <Badge tone="green">{user.role_name}</Badge>
-            <ThemeToggle />
-          </div>
-        </header>
-        <main className="content">
-          <ErrorBox text={logoutError} />
-          {!can(user, navAccess[section] || "") ? (
-            <section className="panel">
-              <h1>Раздел недоступен</h1>
-              <p>Администратор может изменить вашу роль или права.</p>
-              <div className="modal-actions">
-                {nav
-                  .filter(([key]) => can(user, navAccess[key]))
-                  .map(([key, title]) => (
-                    <Button secondary key={key} onClick={() => go(key)}>
-                      {title}
-                    </Button>
-                  ))}
-              </div>
-            </section>
-          ) : section === "overview" ? (
-            <Overview user={user} />
-          ) : section === "operations" ? (
-            <OperationsPage key={query} user={user} />
-          ) : section === "animals" ? (
-            path.split("/")[1] ? (
-              <AnimalPage key={path} id={path.split("/")[1]} user={user} />
-            ) : (
-              <Animals user={user} />
-            )
-          ) : section === "events" ? (
-            <>
-              <div className="page-head">
-                <div>
-                  <div className="eyebrow">УЧЁТ / СОБЫТИЯ</div>
-                  <h1>Журнал событий</h1>
-                  <p>Для новой записи откройте паспорт нужного животного.</p>
-                </div>
-                <Button onClick={() => go("animals")}>
-                  Выбрать животное <ArrowRight size={17} />
+    <AppShell
+      user={user}
+      route={route}
+      onLogout={async () => {
+        try {
+          await post("/logout/", {});
+          setUser(null);
+        } catch (e) {
+          setLogoutError(message(e));
+        }
+      }}
+    >
+      <ErrorBox text={logoutError} />
+      {!can(user, navAccess[section] || "") ? (
+        <section className="panel">
+          <h1>Раздел недоступен</h1>
+          <p>Администратор может изменить вашу роль или права.</p>
+          <div className="modal-actions">
+            {nav
+              .filter(([key]) => can(user, navAccess[key]))
+              .map(([key, title]) => (
+                <Button secondary key={key} onClick={() => go(key)}>
+                  {title}
                 </Button>
-              </div>
-              <section className="panel">
-                <EventList user={user} />
-              </section>
-            </>
-          ) : section === "issues" ? (
-            <Issues
-              key={query}
-              user={user}
-              initial={new URLSearchParams(query).get("category") || ""}
-              animal={new URLSearchParams(query).get("animal") || ""}
-            />
-          ) : section === "staff" ? (
-            <StaffPage current={user} />
-          ) : section === "imports" ? (
-            <Imports user={user} />
-          ) : section === "holds" ? (
-            <Holds user={user} />
-          ) : section === "audit" ? (
-            <AuditLog />
-          ) : (
-            <Empty text="Страница не найдена" />
-          )}
-          <footer>
-            BoviID <span>История животного начинается с точной записи.</span>
-          </footer>
-        </main>
-      </div>
-    </div>
+              ))}
+          </div>
+        </section>
+      ) : section === "overview" ? (
+        <Overview user={user} />
+      ) : section === "operations" ? (
+        <OperationsPage key={query} user={user} />
+      ) : section === "animals" ? (
+        path.split("/")[1] ? (
+          <AnimalPage key={path} id={path.split("/")[1]} user={user} />
+        ) : (
+          <Animals key={query} user={user} />
+        )
+      ) : section === "events" ? (
+        <>
+          <div className="page-head">
+            <div>
+              <div className="eyebrow">УЧЁТ / СОБЫТИЯ</div>
+              <h1>Журнал событий</h1>
+              <p>Для новой записи откройте паспорт нужного животного.</p>
+            </div>
+            <Button onClick={() => go("animals")}>
+              Выбрать животное <ArrowRight size={17} />
+            </Button>
+          </div>
+          <section className="panel">
+            <EventList user={user} />
+          </section>
+        </>
+      ) : section === "issues" ? (
+        <Issues
+          key={query}
+          user={user}
+          initial={new URLSearchParams(query).get("category") || ""}
+          animal={new URLSearchParams(query).get("animal") || ""}
+        />
+      ) : section === "staff" ? (
+        <StaffPage current={user} />
+      ) : section === "imports" ? (
+        <Imports user={user} />
+      ) : section === "holds" ? (
+        <Holds user={user} />
+      ) : section === "audit" ? (
+        <AuditLog />
+      ) : (
+        <Empty text="Страница не найдена" />
+      )}
+    </AppShell>
   );
 }
 createRoot(document.getElementById("root")!).render(
