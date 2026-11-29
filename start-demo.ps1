@@ -28,6 +28,11 @@ if ($demoCount -eq '0') {
 }
 docker compose -f compose.yaml -f compose.demo.yaml exec -T demo test -f /app/local-access.txt
 if ($LASTEXITCODE -eq 0) { docker compose -f compose.yaml -f compose.demo.yaml cp demo:/app/local-access.txt ./demo-access.txt }
+if (Test-Path -LiteralPath './demo-access.txt') {
+    $demoAccessPath = Join-Path $PSScriptRoot 'demo-access.txt'
+    $demoAccessText = [IO.File]::ReadAllText($demoAccessPath)
+    [IO.File]::WriteAllText($demoAccessPath, $demoAccessText.Replace('http://localhost:8000', 'http://localhost:8001'))
+}
 Write-Host 'Учебная версия: http://localhost:8001 — вымышленные данные, отдельная база.'
 Write-Host 'Логины и пароли: demo-access.txt. Повторный запуск сохраняет изменения.'
 Write-Host 'Порядок проверки всех разделов: TESTING.md'
