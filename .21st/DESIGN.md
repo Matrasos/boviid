@@ -5,6 +5,7 @@ An operational cattle-records application in Russian. React, TypeScript, Vite, D
 - User-approved milk light surfaces (#f5f3ee background, #fcfbf7 card) and graphite dark surfaces (#191a1d background, #25262a card), with blue accents (#355cdb light, #91acff dark). Semantic tokens for surfaces, controls, statuses and charts. Theme toggle on login and in the app header; saved preference, otherwise system theme.
 - Local Golos Text fonts and Lucide icons. No external font requests.
 - Persistent desktop navigation, mobile menu, scrollable tables, shadcn labelled forms, Radix dialog focus containment and keyboard-accessible tabs.
+- User preference: hide native horizontal and vertical scrollbar tracks throughout the application and standalone passport report. Preserve overflow and wheel, touch, trackpad and keyboard scrolling.
 - Expose source dates, uncertainty and permissions. Card counts are not verified herd counts.
 - Never present test-day milk observations as total lactation production or an elapsed waiting period as veterinary clearance.
 
