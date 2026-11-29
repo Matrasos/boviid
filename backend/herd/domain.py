@@ -96,7 +96,7 @@ def require_role(user, roles):
         raise PermissionDenied("У вашей роли нет прав на это действие.")
 
 
-def validate_event(kind, data, animal):
+def validate_event(kind, data, animal, exclude_event=None):
     if kind not in WRITE_KINDS["admin"]:
         raise ValidationError("Неизвестный вид события.")
     if kind in ("insemination", "calving", "milk") and animal.sex in (
@@ -118,10 +118,9 @@ def validate_event(kind, data, animal):
         raise ValidationError({"date": "Фактическое событие не может быть в будущем."})
     if animal.birth_date and day < animal.birth_date:
         raise ValidationError({"date": "Событие произошло до рождения животного."})
+    active = animal.events.filter(voided_at=None).exclude(pk=exclude_event)
     exits = (
-        animal.events.filter(kind="departure")
-        .order_by("date")
-        .values_list("date", flat=True)
+        active.filter(kind="departure").order_by("date").values_list("date", flat=True)
     )
     if exits and day > exits[0]:
         raise ValidationError(
@@ -129,7 +128,7 @@ def validate_event(kind, data, animal):
                 "date": "Событие позже зарегистрированного выбытия. Уточните историю животного."
             }
         )
-    if kind == "departure" and animal.events.filter(date__gt=day).exists():
+    if kind == "departure" and active.filter(date__gt=day).exists():
         raise ValidationError(
             {
                 "date": "В истории есть события позже этой даты выбытия. Сначала уточните хронологию."

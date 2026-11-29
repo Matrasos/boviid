@@ -29,7 +29,16 @@ import {
   Users,
 } from "lucide-react";
 import { api, post, useData, message, fmt, day, num, today } from "./api";
-import type { User, Animal, Event, Issue, Hold, Page, Passport } from "./types";
+import type {
+  User,
+  Animal,
+  Event,
+  Issue,
+  Hold,
+  Page,
+  Passport,
+  Merge,
+} from "./types";
 import { Button as UiButton } from "@/components/ui/button";
 import { Badge as UiBadge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -64,6 +73,15 @@ import "@fontsource/golos-text/600.css";
 import "./theme.css";
 import "./style.css";
 import "./workflow.css";
+import {
+  CalfFields,
+  newCalf,
+  RegisterCalves,
+  ChangeEventStatus,
+  EventVersions,
+  UndoMergeDialog,
+} from "./event-controls";
+import type { CalfDraft } from "./event-controls";
 import { StaffPage } from "./management";
 import {
   AnimalPicker,
@@ -626,7 +644,7 @@ function Overview({ user }: { user: User }) {
             Весь журнал <ArrowRight size={16} />
           </UiButton>
         </div>
-        <EventRows events={d.recent_events} />
+        <EventRows events={d.recent_events} user={user} />
       </section>
     </>
   );
@@ -942,7 +960,82 @@ function AnimalForm({
   );
 }
 
-function EventRows({ events }: { events: Event[] }) {
+function EventActions({ event: e, user }: { event: Event; user: User }) {
+  const [action, setAction] = useState(""),
+    [animal, setAnimal] = useState<Animal | null>(null),
+    [error, setError] = useState("");
+  const writes = user.write_kinds.includes(e.kind) && !!e.animal_id;
+  async function edit() {
+    setError("");
+    try {
+      const a = await api<Animal>(`/animals/${e.animal_id}/`);
+      setAnimal(a);
+      setAction("edit");
+    } catch (x) {
+      setError(message(x));
+    }
+  }
+  return (
+    <>
+      <div className="event-actions">
+        <UiButton
+          variant="ghost"
+          size="sm"
+          onClick={() => setAction("versions")}
+        >
+          Изменения записи
+        </UiButton>
+        {writes && can(user, "events.edit") && !e.voided_at && (
+          <UiButton variant="outline" size="sm" onClick={edit}>
+            Исправить событие
+          </UiButton>
+        )}
+        {writes && can(user, "events.void") && (
+          <UiButton
+            variant="ghost"
+            size="sm"
+            onClick={() => setAction("status")}
+          >
+            {e.voided_at ? "Восстановить" : "Аннулировать"}
+          </UiButton>
+        )}
+        {writes &&
+          e.kind === "calving" &&
+          !e.voided_at &&
+          !e.calves?.length &&
+          can(user, "calves.create") && (
+            <UiButton
+              variant="outline"
+              size="sm"
+              onClick={() => setAction("calves")}
+            >
+              Зарегистрировать телят
+            </UiButton>
+          )}
+      </div>
+      <ErrorBox text={error} />
+      {action === "edit" && animal && (
+        <EventForm
+          animal={animal}
+          user={user}
+          eventToEdit={e}
+          onClose={() => setAction("")}
+          onSave={() => setAction("")}
+        />
+      )}
+      {action === "status" && (
+        <ChangeEventStatus event={e} onClose={() => setAction("")} />
+      )}
+      {action === "versions" && (
+        <EventVersions event={e} onClose={() => setAction("")} />
+      )}
+      {action === "calves" && (
+        <RegisterCalves event={e} onClose={() => setAction("")} />
+      )}
+    </>
+  );
+}
+function EventRows({ events, user }: { events: Event[]; user: User }) {
   const [open, setOpen] = useState<string | null>(null);
   if (!events.length) return <Empty text="Событий по этому фильтру нет" />;
   return (
@@ -955,6 +1048,10 @@ function EventRows({ events }: { events: Event[] }) {
           <div className="event-body">
             <div className="event-title">
               <strong>{kinds[e.kind]}</strong>
+              {e.voided_at && <Badge>Аннулировано</Badge>}
+              {e.version > 1 && (
+                <span className="small muted">Версия {e.version}</span>
+              )}
               <span>{day(e.date)}</span>
             </div>
             <p>
@@ -991,6 +1088,18 @@ function EventRows({ events }: { events: Event[] }) {
                 </UiButton>
               )}
             </div>
+            {e.voided_at && <p className="notice">Причина: {e.void_reason}</p>}
+            {!!e.calves?.length && (
+              <div className="inline">
+                Телята:{" "}
+                {e.calves.map((c) => (
+                  <a key={c.id} href={"#animals/" + c.id} className="text-btn">
+                    {c.inj || c.inventory}
+                  </a>
+                ))}
+              </div>
+            )}
+            <EventActions event={e} user={user} />
             {open === e.id && (
               <div className="event-details">
                 <dl>
@@ -1024,11 +1133,20 @@ function EventRows({ events }: { events: Event[] }) {
     </div>
   );
 }
-function EventList({ animal, rev = 0 }: { animal?: string; rev?: number }) {
+function EventList({
+  animal,
+  rev = 0,
+  user,
+}: {
+  animal?: string;
+  rev?: number;
+  user: User;
+}) {
   const [kind, setKind] = useState(""),
-    [n, setN] = useState(1);
+    [n, setN] = useState(1),
+    [includeVoided, setIncludeVoided] = useState(false);
   const { data, error, loading } = useData<Page<Event>>(
-    `/events/?animal=${animal || ""}&kind=${kind}&page=${n}`,
+    `/events/?animal=${animal || ""}&kind=${kind}&page=${n}&include_voided=${includeVoided ? "1" : "0"}`,
     rev,
   );
   return (
@@ -1047,13 +1165,23 @@ function EventList({ animal, rev = 0 }: { animal?: string; rev?: number }) {
           </button>
         ))}
       </div>
+      <label className="checkline">
+        <Checkbox
+          checked={includeVoided}
+          onCheckedChange={(v) => {
+            setIncludeVoided(v === true);
+            setN(1);
+          }}
+        />
+        Показать аннулированные
+      </label>
       <ErrorBox text={error} />
       {loading ? (
         <Loading />
       ) : (
         data && (
           <>
-            <EventRows events={data.results} />
+            <EventRows events={data.results} user={user} />
             <Pager data={data} onChange={setN} />
           </>
         )
@@ -1118,17 +1246,40 @@ function EventForm({
   user,
   onClose,
   onSave,
+  eventToEdit,
 }: {
   animal: Animal;
+  eventToEdit?: Event;
   user: User;
   onClose: () => void;
   onSave: () => void;
 }) {
-  const [kind, setKind] = useState(user.write_kinds[0] || "milk"),
-    [date, setDate] = useState(today()),
-    [v, setV] = useState<Record<string, string>>({}),
+  const [kind, setKind] = useState(
+      eventToEdit?.kind || user.write_kinds[0] || "milk",
+    ),
+    [date, setDate] = useState(eventToEdit?.date || today()),
+    [v, setV] = useState<Record<string, string>>(
+      Object.fromEntries(
+        Object.entries(eventToEdit?.payload || {}).map(([k, v]) => [
+          k,
+          v == null
+            ? ""
+            : k === "last_dose" && v
+              ? new Date(
+                  new Date(String(v)).getTime() -
+                    new Date(String(v)).getTimezoneOffset() * 60000,
+                )
+                  .toISOString()
+                  .slice(0, 16)
+              : String(v),
+        ]),
+      ),
+    ),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [reason, setReason] = useState(""),
+    [withCalves, setWithCalves] = useState(false),
+    [calves, setCalves] = useState<CalfDraft[]>([newCalf()]);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -1137,7 +1288,34 @@ function EventForm({
       const p: Record<string, unknown> = { ...v };
       if (p.last_dose)
         p.last_dose = new Date(String(p.last_dose)).toISOString();
-      await post("/events/", { animal_id: animal.id, kind, date, payload: p });
+      if (kind === "calving" && withCalves) {
+        p.calf_sex =
+          new Set(calves.map((c) => c.sex)).size > 1
+            ? "Разнополые"
+            : calves[0].sex === "female"
+              ? "Самка"
+              : "Самец";
+        p.calf_inventory = calves.map((c) => c.inventory).join(", ");
+      }
+      if (eventToEdit)
+        await api(`/events/${eventToEdit.id}/`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            action: "edit",
+            version: eventToEdit.version,
+            date,
+            payload: p,
+            reason,
+          }),
+        });
+      else
+        await post("/events/", {
+          animal_id: animal.id,
+          kind,
+          date,
+          payload: p,
+          calves: kind === "calving" && withCalves ? calves : undefined,
+        });
       onSave();
     } catch (e) {
       setError(message(e));
@@ -1146,7 +1324,10 @@ function EventForm({
     }
   }
   return (
-    <Modal title={`Новое событие · № ${animal.inventory}`} onClose={onClose}>
+    <Modal
+      title={`${eventToEdit ? "Исправить событие" : "Новое событие"} · ${animal.inj || animal.inventory}`}
+      onClose={onClose}
+    >
       <form onSubmit={submit}>
         <div className="form-grid">
           <Field
@@ -1158,10 +1339,12 @@ function EventForm({
               setKind(k);
               setV({});
             }}
-            options={user.write_kinds.map((k) => ({
-              value: k,
-              label: kinds[k],
-            }))}
+            options={(eventToEdit ? [eventToEdit.kind] : user.write_kinds).map(
+              (k) => ({
+                value: k,
+                label: kinds[k],
+              }),
+            )}
           />
           <Field
             name="date"
@@ -1171,17 +1354,26 @@ function EventForm({
             value={date}
             onChange={setDate}
           />
-          {formFields[kind].map(([k, type, required]) => (
-            <Field
-              key={k}
-              name={k}
-              label={labels[k]}
-              type={type}
-              required={required}
-              value={v[k] || ""}
-              onChange={(x) => setV({ ...v, [k]: x })}
-            />
-          ))}
+          {formFields[kind]
+            .filter(
+              ([k]) =>
+                !(
+                  kind === "calving" &&
+                  withCalves &&
+                  ["calf_sex", "calf_inventory"].includes(k)
+                ),
+            )
+            .map(([k, type, required]) => (
+              <Field
+                key={k}
+                name={k}
+                label={labels[k]}
+                type={type}
+                required={required}
+                value={v[k] || ""}
+                onChange={(x) => setV({ ...v, [k]: x })}
+              />
+            ))}
         </div>
         {kind === "treatment" && (
           <div className="notice">
@@ -1196,13 +1388,47 @@ function EventForm({
             месяц.
           </p>
         )}
+        {!eventToEdit && kind === "calving" && can(user, "calves.create") && (
+          <>
+            <label className="checkline">
+              <Checkbox
+                checked={withCalves}
+                onCheckedChange={(v) => setWithCalves(v === true)}
+              />
+              Сразу создать паспорта телят
+            </label>
+            {withCalves && <CalfFields rows={calves} onChange={setCalves} />}
+          </>
+        )}
+        {eventToEdit && (
+          <>
+            <Field
+              name="event-edit-reason"
+              label="Причина исправления"
+              required
+              value={reason}
+              onChange={setReason}
+            />
+            {kind === "treatment" && (
+              <p className="notice">
+                После исправления лечения допуск молока сбрасывается и требует
+                повторного подтверждения. Если последняя доза не указана, её
+                нужно подтвердить отдельно.
+              </p>
+            )}
+          </>
+        )}
         <ErrorBox text={error} />
         <div className="modal-actions">
           <Button secondary type="button" onClick={onClose}>
             Отмена
           </Button>
           <Button disabled={busy}>
-            {busy ? "Сохраняем…" : "Записать событие"}
+            {busy
+              ? "Сохраняем…"
+              : eventToEdit
+                ? "Сохранить исправление"
+                : "Записать событие"}
           </Button>
         </div>
       </form>
@@ -1335,7 +1561,8 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
     [tab, setTab] = useState("history"),
     [edit, setEdit] = useState(false),
     [event, setEvent] = useState(false),
-    [report, setReport] = useState(false);
+    [report, setReport] = useState(false),
+    [undoMerge, setUndoMerge] = useState<Merge | null>(null);
   const { data: a, error, loading } = useData<Passport>(`/animals/${id}/`, rev);
   useEffect(() => {
     if (a?.merged_into_id) go("animals/" + a.merged_into_id);
@@ -1434,7 +1661,8 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
           </UiButton>
         </div>
       )}
-      {a.holds.filter((h) => h.state !== "released").length > 0 && (
+      {a.holds.filter((h) => !["released", "cancelled"].includes(h.state))
+        .length > 0 && (
         <div className="error">
           <Milk size={18} /> Есть незакрытое ограничение по молоку.{" "}
           <UiButton
@@ -1468,7 +1696,7 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
                 ))}
               </div>
               {can(user, "events.view") ? (
-                <EventList animal={id} rev={rev} />
+                <EventList animal={id} rev={rev} user={user} />
               ) : (
                 <p className="muted">Доступ к истории событий не выдан.</p>
               )}
@@ -1570,6 +1798,44 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
                   ))}
                 </>
               )}
+              {!!a.merges?.length && (
+                <>
+                  <h2>Объединения карточек</h2>
+                  {a.merges.map((m) => (
+                    <div className="audit-item" key={m.id}>
+                      <strong>
+                        {m.reverted_at
+                          ? "Объединение отменено"
+                          : "Объединение карточек"}{" "}
+                        · {m.source_label}
+                      </strong>
+                      <p>
+                        {m.user} ·{" "}
+                        {new Date(m.created_at).toLocaleString("ru-RU")} ·{" "}
+                        {m.reason}
+                      </p>
+                      {m.reverted_at ? (
+                        <p>{m.revert_reason}</p>
+                      ) : (
+                        <>
+                          {can(user, "issues.resolve") && (
+                            <Button
+                              secondary
+                              disabled={!m.can_undo}
+                              onClick={() => setUndoMerge(m)}
+                            >
+                              Отменить объединение
+                            </Button>
+                          )}
+                          {m.blocked_reason && (
+                            <p className="muted small">{m.blocked_reason}</p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </>
+              )}
               <h2>Изменения карточки</h2>
               {a.audit.length ? (
                 a.audit.map((x, i) => (
@@ -1592,6 +1858,13 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
           </TabsContent>
         </section>
       </Tabs>
+      {undoMerge && (
+        <UndoMergeDialog
+          merge={undoMerge}
+          version={a.version}
+          onClose={() => setUndoMerge(null)}
+        />
+      )}
       {report && (
         <ReportIssue
           animal={a}
@@ -1908,6 +2181,7 @@ function Holds({ user }: { user: User }) {
     waiting: "Период ожидания",
     review: "Нужен допуск ветврача",
     released: "Допуск подтверждён",
+    cancelled: "Лечение или ожидание отменено",
   };
   return (
     <>
@@ -1968,15 +2242,16 @@ function Holds({ user }: { user: User }) {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      {can(user, "holds.manage") && h.state !== "released" && (
-                        <UiButton
-                          variant="link"
-                          className="text-btn h-auto px-0 py-1 text-xs"
-                          onClick={() => setSelected(h)}
-                        >
-                          Уточнить
-                        </UiButton>
-                      )}
+                      {can(user, "holds.manage") &&
+                        !["released", "cancelled"].includes(h.state) && (
+                          <UiButton
+                            variant="link"
+                            className="text-btn h-auto px-0 py-1 text-xs"
+                            onClick={() => setSelected(h)}
+                          >
+                            Уточнить
+                          </UiButton>
+                        )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -2341,7 +2616,7 @@ function App() {
                 </Button>
               </div>
               <section className="panel">
-                <EventList />
+                <EventList user={user} />
               </section>
             </>
           ) : section === "issues" ? (

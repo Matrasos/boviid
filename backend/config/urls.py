@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 from django.views.generic import TemplateView
-from herd import api, access
+from herd import api, access, event_workflows, merge_workflows
 
 urlpatterns = [
     path("api/staff/", access.Staff.as_view()),
@@ -15,6 +15,9 @@ urlpatterns = [
     path("api/animals/", api.Animals.as_view()),
     path("api/animals/<uuid:pk>/", api.AnimalDetail.as_view()),
     path("api/events/", api.Events.as_view()),
+    path("api/events/<uuid:pk>/", event_workflows.EventDetail.as_view()),
+    path("api/events/<uuid:pk>/calves/", event_workflows.EventCalves.as_view()),
+    path("api/merges/<int:pk>/undo/", merge_workflows.UndoMerge.as_view()),
     path("api/issues/", api.Issues.as_view()),
     path("api/issues/<int:pk>/resolve/", api.ResolveIssue.as_view()),
     path("api/imports/", api.Imports.as_view()),

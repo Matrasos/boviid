@@ -1,0 +1,13 @@
+services:
+  demo:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: boviid_demo
+      SESSION_COOKIE_NAME: boviid_demo_sessionid
+    ports: ["127.0.0.1:8001:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && waitress-serve --listen=0.0.0.0:8000 config.wsgi:application"

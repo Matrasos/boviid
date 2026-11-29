@@ -20,3 +20,4 @@ uploads/
 .ruff_cache/
 .21st/cache/
 local-access.txt
+demo-access.txt

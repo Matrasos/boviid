@@ -39,3 +39,4 @@ if ($LASTEXITCODE -eq 0) { docker compose cp app:/app/local-access.txt ./local-a
 Write-Host 'BoviID запущен: http://localhost:8000'
 Write-Host 'Логины и пароли: local-access.txt. Для остановки: docker compose stop'
 if (-not $NoBrowser) { Start-Process 'http://localhost:8000' }
+$global:LASTEXITCODE = 0

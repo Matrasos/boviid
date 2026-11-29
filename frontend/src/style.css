@@ -296,6 +296,8 @@
     display: flex;
     flex-direction: column;
     z-index: 30;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
   .brand {
     display: flex;
@@ -377,6 +379,8 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
+    min-height: 0;
+    overflow-y: auto;
   }
   .sidebar nav a {
     padding: 12px 13px;
@@ -400,6 +404,7 @@
   }
   .sidebar-bottom {
     margin-top: auto;
+    flex-shrink: 0;
   }
   .pilot {
     padding: 24px 13px;

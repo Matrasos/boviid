@@ -48,6 +48,10 @@ class Animal(models.Model):
     needs_review = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     version = models.PositiveIntegerField(default=1)
+    state_baseline = models.JSONField(default=dict)
+    birth_event = models.ForeignKey(
+        "Event", null=True, on_delete=models.PROTECT, related_name="registered_calves"
+    )
     merged_into = models.ForeignKey(
         "self",
         null=True,
@@ -95,6 +99,16 @@ class Event(models.Model):
     recorded_animal = models.ForeignKey(
         Animal, null=True, on_delete=models.PROTECT, related_name="original_events"
     )
+    version = models.PositiveIntegerField(default=1)
+    voided_at = models.DateTimeField(null=True)
+    void_reason = models.TextField(blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="event_updates",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         indexes = [models.Index(fields=["animal", "date"])]
@@ -165,8 +179,8 @@ class AccessProfile(models.Model):
 
 
 class MergeRecord(models.Model):
-    source = models.OneToOneField(
-        Animal, on_delete=models.PROTECT, related_name="merge_record"
+    source = models.ForeignKey(
+        Animal, on_delete=models.PROTECT, related_name="merge_records"
     )
     target = models.ForeignKey(
         Animal, on_delete=models.PROTECT, related_name="merge_history"
@@ -180,3 +194,42 @@ class MergeRecord(models.Model):
     choices = models.JSONField(default=dict)
     moved_events = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
+    undo_data = models.JSONField(default=dict)
+    after_state = models.JSONField(default=dict)
+    reverted_at = models.DateTimeField(null=True)
+    reverted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="reverted_merges",
+    )
+    revert_reason = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source"],
+                condition=models.Q(reverted_at__isnull=True),
+                name="one_active_merge_per_source",
+            )
+        ]
+
+
+class EventRevision(models.Model):
+    event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="revisions")
+    version = models.PositiveIntegerField()
+    action = models.CharField(max_length=20)
+    before = models.JSONField()
+    after = models.JSONField()
+    reason = models.TextField()
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "version"], name="event_revision_version"
+            )
+        ]

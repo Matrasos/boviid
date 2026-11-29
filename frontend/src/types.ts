@@ -37,6 +37,11 @@ export type Event = {
   source_row: number;
   author: string;
   animal_label?: string;
+  version: number;
+  voided_at: string | null;
+  void_reason: string;
+  updated_by: string | null;
+  calves: Animal[];
 };
 export type Issue = {
   id: number;
@@ -70,6 +75,7 @@ export type Page<T> = {
   pages: number;
 };
 export type Passport = Animal & {
+  merges: Merge[];
   raw: Record<string, unknown>;
   source_row: number;
   mother: Animal | null;
@@ -86,4 +92,18 @@ export type Passport = Animal & {
     raw: Record<string, unknown>;
     source_row: number;
   })[];
+};
+export type Merge = {
+  id: number;
+  source_id: string;
+  source_label: string;
+  target_id: string;
+  created_at: string;
+  user: string;
+  reason: string;
+  moved_events: number;
+  can_undo: boolean;
+  blocked_reason: string;
+  reverted_at: string | null;
+  revert_reason: string;
 };

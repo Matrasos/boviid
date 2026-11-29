@@ -45,7 +45,9 @@ const matrix: [string, (string | null)[]][] = [
     "Животные и паспорта",
     ["animals.view", "animals.create", "animals.edit", "export"],
   ],
-  ["История событий", ["events.view", null, null, null]],
+  ["История событий", ["events.view", null, "events.edit", null]],
+  ["Аннулирование и восстановление событий", [null, null, "events.void", null]],
+  ["Паспорта телят из отёла", [null, "calves.create", null, null]],
   ["Осеменения", [null, "events.insemination", null, null]],
   ["Отёлы", [null, "events.calving", null, null]],
   ["Контрольные дойки", [null, "events.milk", null, null]],
@@ -62,6 +64,8 @@ function dependencies(key: string) {
     return ["events.view", "animals.view"];
   if (["animals.create", "animals.edit", "export"].includes(key))
     return ["animals.view"];
+  if (key === "calves.create")
+    return ["events.calving", "events.view", "animals.view"];
   if (key === "holds.manage") return ["holds.view", "animals.view"];
   if (key === "issues.flag") return ["issues.view", "animals.view"];
   return [];
@@ -152,8 +156,9 @@ function RightsMatrix({
       <p className="small muted">
         «Проверка данных → Добавление» позволяет отметить проблему и оставить
         комментарий. «Контроль молока → Изменение» — подтвердить дозу и допуск.
-        Объединение, окончательные решения, роли и сотрудники доступны только
-        главному администратору.
+        Исправление и аннулирование применяются только к разрешённым видам
+        событий. Объединение, окончательные решения, роли и сотрудники доступны
+        только главному администратору.
       </p>
     </div>
   );

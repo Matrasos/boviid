@@ -36,11 +36,20 @@ export async function api<T = any>(
         ? flatten(data)
         : `Ошибка сервера (${r.status}). Попробуйте ещё раз.`,
     );
+  if (options.method && !["GET", "HEAD"].includes(options.method)) {
+    window.dispatchEvent(new window.Event("boviid-data-updated"));
+  }
   return data as T;
 }
 export const post = <T = any>(url: string, data: unknown) =>
   api<T>(url, { method: "POST", body: JSON.stringify(data) });
 export function useData<T>(url: string, revision = 0) {
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    const update = () => setRefresh((x) => x + 1);
+    window.addEventListener("boviid-data-updated", update);
+    return () => window.removeEventListener("boviid-data-updated", update);
+  }, []);
   const [data, setData] = useState<T | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true);
@@ -60,7 +69,7 @@ export function useData<T>(url: string, revision = 0) {
         }
       });
     return () => c.abort();
-  }, [url, revision]);
+  }, [url, revision, refresh]);
   return { data, error, loading };
 }
 export const fmt = (v: unknown) =>

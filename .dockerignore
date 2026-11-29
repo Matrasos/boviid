@@ -1,6 +1,7 @@
 .git
 .env
 local-access.txt
+demo-access.txt
 **/node_modules
 **/__pycache__
 **/*.sqlite3

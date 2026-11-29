@@ -338,12 +338,17 @@ def import_workbook(file, filename, user=None):
             )
     departures = {}
     for _, r in tables["Выбытие"]:
-        exact = by_inj.get(inj_key(r["ИНЖ"]), [])
-        if not exact:
-            exact = by_inv.get(text(r["Инв. №"]), [])
+        key, inv = inj_key(r["ИНЖ"]), text(r["Инв. №"])
+        # A reused inventory number is not proof that an unknown tag belongs to
+        # the current animal. Only mutually consistent evidence bounds its life.
+        exact = by_inj.get(key, []) if key else by_inv.get(inv, [])
         if len(exact) == 1:
             d = parse_date(r["Дата"])
-            if d:
+            if (
+                d
+                and (not inv or exact[0].inventory == inv)
+                and (not exact[0].birth_date or exact[0].birth_date <= d)
+            ):
                 departures[exact[0].id] = min(departures.get(exact[0].id, d), d)
 
     def match(value, day, allow_name=True):

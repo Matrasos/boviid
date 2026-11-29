@@ -14,7 +14,17 @@ from rest_framework.permissions import AllowAny
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.exceptions import ValidationError, NotFound
 from rest_framework.fields import DateTimeField
-from .models import Animal, Event, Issue, ImportBatch, Audit, Identifier, MilkHold, Bull
+from .models import (
+    Animal,
+    Event,
+    EventRevision,
+    Issue,
+    ImportBatch,
+    Audit,
+    Identifier,
+    MilkHold,
+    Bull,
+)
 from .domain import (
     text,
     parse_date,
@@ -23,6 +33,15 @@ from .domain import (
 )
 from .importer import import_workbook
 from .access import require, permissions, user_json
+from .event_workflows import (
+    ensure_baseline,
+    update_state,
+    sync_hold,
+    register_calves,
+    linked_calves,
+    validate_uniqueness,
+    event_snapshot,
+)
 from .identity import (
     tag,
     related_issues,
@@ -70,6 +89,13 @@ def event_json(e):
         "source_row": e.source_row,
         "raw": e.raw,
         "author": e.author.username if e.author else "Миграция Excel",
+        "version": e.version,
+        "voided_at": e.voided_at,
+        "void_reason": e.void_reason,
+        "updated_by": e.updated_by.username if e.updated_by_id else None,
+        "calves": [animal_json(a) for a in linked_calves(e)]
+        if e.kind == "calving"
+        else [],
     }
 
 
@@ -104,6 +130,8 @@ def hold_json(h):
             "missing" if not due else ("waiting" if timezone.now() < due else "review")
         )
     )
+    if h.event.voided_at or h.days == 0:
+        state = "cancelled"
     return {
         "id": h.id,
         "animal_id": str(h.animal_id),
@@ -201,8 +229,8 @@ class Dashboard(APIView):
                     status__iexact="в стаде", merged_into=None
                 ).count(),
                 "issues": Issue.objects.filter(status="open").count(),
-                "unlinked": Event.objects.filter(animal=None).count(),
-                "events": Event.objects.count(),
+                "unlinked": Event.objects.filter(animal=None, voided_at=None).count(),
+                "events": Event.objects.filter(voided_at=None).count(),
                 "groups": list(
                     Animal.objects.filter(status__iexact="в стаде", merged_into=None)
                     .values("group")
@@ -224,7 +252,8 @@ class Dashboard(APIView):
                 "as_of": batch.report.get("as_of") if batch else None,
                 "recent_events": [
                     event_json(e)
-                    for e in Event.objects.select_related("author", "animal")
+                    for e in Event.objects.filter(voided_at=None)
+                    .select_related("author", "animal")
                     .filter(
                         pk__in=Event.objects.values("pk")
                         if "events.view" in permissions(request.user)
@@ -236,6 +265,8 @@ class Dashboard(APIView):
                     hold_json(h)
                     for h in MilkHold.objects.filter(
                         released_at=None,
+                        event__voided_at=None,
+                        days__gt=0,
                         pk__in=MilkHold.objects.values("pk")
                         if "holds.view" in permissions(request.user)
                         else [],
@@ -352,7 +383,9 @@ def apply_animal(a, data, create=False):
         matches = [
             m
             for m in matches
-            if not m.events.filter(kind="departure", date__lt=a.birth_date).exists()
+            if not m.events.filter(
+                kind="departure", date__lt=a.birth_date, voided_at=None
+            ).exists()
         ]
         if len(matches) != 1:
             raise ValidationError(
@@ -386,7 +419,7 @@ class AnimalDetail(APIView):
                 }
             )
         result = animal_json(a)
-        qs = a.events.select_related("author")
+        qs = a.events.filter(voided_at=None).select_related("author")
         result.update(
             {
                 "raw": a.raw,
@@ -446,6 +479,15 @@ class AnimalDetail(APIView):
             }
             for x in a.merged_cards.all()
         ]
+        from .models import MergeRecord
+        from .merge_workflows import merge_json
+
+        result["merges"] = [
+            merge_json(m)
+            for m in MergeRecord.objects.filter(Q(target=a) | Q(source=a))
+            .select_related("source", "target", "user")
+            .order_by("-created_at")[:20]
+        ]
         return Response(result)
 
     @transaction.atomic
@@ -461,7 +503,7 @@ class AnimalDetail(APIView):
             raise ValidationError("Укажите причину исправления.")
         before = animal_json(a)
         apply_animal(a, request.data)
-        if a.events.filter(date__lt=a.birth_date).exists():
+        if a.events.filter(voided_at=None, date__lt=a.birth_date).exists():
             raise ValidationError("Новая дата рождения позже событий в истории.")
         for k in ("inventory", "inj"):
             if before[k] != getattr(a, k):
@@ -484,13 +526,15 @@ class AnimalDetail(APIView):
 class Events(APIView):
     def get(self, request):
         require(request.user, "events.view")
-        qs = Event.objects.select_related("author", "animal").order_by(
+        qs = Event.objects.select_related("author", "animal", "updated_by").order_by(
             "-date", "-created_at"
         )
         if request.query_params.get("animal"):
             qs = qs.filter(animal_id=request.query_params["animal"])
         if request.query_params.get("kind"):
             qs = qs.filter(kind=request.query_params["kind"])
+        if request.query_params.get("include_voided") != "1":
+            qs = qs.filter(voided_at=None)
         return Response(page(qs, request, event_json))
 
     @transaction.atomic
@@ -498,34 +542,20 @@ class Events(APIView):
         kind = request.data.get("kind")
         require(request.user, f"events.{kind}")
         require(request.user, "animals.view")
+        identity_lock()
         a = get_animal(request.data.get("animal_id"), True)
         day, p = validate_event(kind, request.data, a)
-        if kind == "departure" and a.events.filter(kind="departure").exists():
-            raise ValidationError("Выбытие уже зарегистрировано.")
-        if kind == "calving" and a.events.filter(kind="calving", date=day).exists():
-            raise ValidationError("Отёл на эту дату уже зарегистрирован.")
+        p.pop("calf_id", None)
+        validate_uniqueness(a, kind, day)
+        if kind in ("movement", "departure"):
+            ensure_baseline(a)
         e = Event.objects.create(
             animal=a, kind=kind, date=day, payload=p, author=request.user
         )
-        if (
-            kind == "movement"
-            and not a.events.filter(kind="movement", date__gt=day).exists()
-        ):
-            a.group = p["to_group"]
-        if kind == "departure":
-            a.status = p["departure_type"]
-            a.group = ""
-        if kind == "treatment" and float(p["withdrawal_days"]) > 0:
-            dose = None
-            if p.get("last_dose"):
-                dose = DateTimeField().run_validation(p["last_dose"])
-                if dose > timezone.now() or timezone.localtime(dose).date() < day:
-                    raise ValidationError(
-                        "Последняя доза должна быть между датой лечения и текущим временем."
-                    )
-            MilkHold.objects.create(
-                animal=a, event=e, days=int(p["withdrawal_days"]), last_dose=dose
-            )
+        sync_hold(e)
+        update_state(a, kind)
+        if request.data.get("calves"):
+            register_calves(e, request.data["calves"], request.user)
         a.version += 1
         a.save()
         audit(
@@ -559,6 +589,7 @@ class Issues(APIView):
     def post(self, request):
         require(request.user, "issues.flag")
         require(request.user, "animals.view")
+        identity_lock()
         a = get_animal(request.data.get("animal_id"), True)
         note = text(request.data.get("note"))
         if len(note) < 8 or len(note) > 4000:
@@ -668,7 +699,9 @@ class ResolveIssue(APIView):
                     raise ValidationError(
                         "Событие раньше рождения выбранного животного."
                     )
-                if a.events.filter(kind="departure", date__lt=e.date).exists():
+                if a.events.filter(
+                    kind="departure", date__lt=e.date, voided_at=None
+                ).exists():
                     raise ValidationError("Событие позже выбытия выбранного животного.")
                 if e.kind in ("milk", "calving", "insemination") and a.sex in (
                     "male",
@@ -802,6 +835,7 @@ class HoldDetail(APIView):
     @transaction.atomic
     def post(self, request, pk):
         require(request.user, "holds.manage")
+        identity_lock()
         try:
             h = (
                 MilkHold.objects.select_for_update()
@@ -810,14 +844,20 @@ class HoldDetail(APIView):
             )
         except MilkHold.DoesNotExist:
             raise NotFound()
+        if h.event.voided_at or h.days == 0:
+            raise ValidationError(
+                "Лечение аннулировано или ожидание отменено исправлением. Ограничение не действует."
+            )
         if h.released_at:
             raise ValidationError("Ограничение уже снято.")
+        before = event_snapshot(h.event)
         if request.data.get("action") == "dose":
             d = DateTimeField().run_validation(request.data.get("last_dose"))
             if d > timezone.now() or timezone.localtime(d).date() < h.event.date:
                 raise ValidationError("Проверьте фактическое время последней дозы.")
             h.last_dose = d
             h.save()
+            h.event.payload = {**h.event.payload, "last_dose": d.isoformat()}
             audit(
                 request.user,
                 "hold.dose_confirmed",
@@ -840,6 +880,22 @@ class HoldDetail(APIView):
             audit(request.user, "hold.released", h.animal, hold=h.id, note=note)
         else:
             raise ValidationError("Неизвестное действие.")
+        h.event.version += 1
+        h.event.updated_by = request.user
+        h.event.save()
+        EventRevision.objects.create(
+            event=h.event,
+            version=h.event.version,
+            action="hold_dose"
+            if request.data.get("action") == "dose"
+            else "hold_release",
+            before=before,
+            after=event_snapshot(h.event),
+            user=request.user,
+            reason="Подтверждена фактическая последняя доза"
+            if request.data.get("action") == "dose"
+            else note,
+        )
         return Response(hold_json(h))
 
 

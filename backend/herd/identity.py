@@ -78,6 +78,7 @@ def refresh_review(ids):
 
 def merge_cards(issue, data, user, note):
     from .api import get_animal
+    from .merge_workflows import capture_undo, fingerprint
 
     source_id, target_id = data.get("source_id"), data.get("target_id")
     if not source_id or not target_id or source_id == target_id:
@@ -104,6 +105,7 @@ def merge_cards(issue, data, user, note):
             "Одна из карточек изменилась. Закройте сравнение и откройте его заново."
         )
     before = {"source": snapshot(source), "target": snapshot(target)}
+    undo_data = capture_undo(source, target)
     choices = data.get("fields", {})
     if not isinstance(choices, dict) or any(
         k not in MERGE_FIELDS or v not in ("source", "target")
@@ -129,7 +131,7 @@ def merge_cards(issue, data, user, note):
         raise ValidationError(
             "Выбранная бирка есть у третьей карточки. Сначала уточните её номер."
         )
-    events = Event.objects.filter(animal_id__in=[source_id, target_id])
+    events = Event.objects.filter(animal_id__in=[source_id, target_id], voided_at=None)
     if target.birth_date and events.filter(date__lt=target.birth_date).exists():
         raise ValidationError(
             "Выбранная дата рождения позже событий. Сначала уточните паспорта и историю."
@@ -178,7 +180,7 @@ def merge_cards(issue, data, user, note):
         ).exists()
     ):
         raise ValidationError("Выбранная дата рождения не согласуется с потомством.")
-    moved = events.filter(animal=source).count()
+    moved = Event.objects.filter(animal=source).count()
     Event.objects.filter(animal=source, recorded_animal=None).update(
         recorded_animal=source
     )
@@ -222,6 +224,8 @@ def merge_cards(issue, data, user, note):
         before=before,
         choices=choices,
         moved_events=moved,
+        undo_data=undo_data,
+        after_state={"digest": fingerprint(source, target)},
     )
     Audit.objects.create(
         user=user,

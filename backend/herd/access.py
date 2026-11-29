@@ -18,6 +18,9 @@ CATALOG = {
     "holds.view": "Раздел: контроль молока",
     "animals.create": "Добавлять животных",
     "animals.edit": "Изменять паспорта животных",
+    "events.edit": "Исправлять доступные виды событий",
+    "events.void": "Аннулировать и восстанавливать доступные виды событий",
+    "calves.create": "Регистрировать телят из отёла",
     **{f"events.{key}": f"Вносить: {label.lower()}" for key, label in Event.KINDS},
     "issues.flag": "Отмечать спорные данные и комментировать",
     "holds.manage": "Подтверждать последнюю дозу и допуск молока",
@@ -39,6 +42,10 @@ PRESETS = {
 }
 PRESETS["zootechnician"] |= {"animals.create", "animals.edit", "export"}
 PRESETS["veterinarian"] |= {"holds.manage"}
+for key in ("zootechnician", "veterinarian", "operator"):
+    PRESETS[key] |= {"events.edit", "events.void"}
+for key in ("zootechnician", "operator"):
+    PRESETS[key] |= {"calves.create"}
 PRESETS["manager"] |= {"audit.view", "export"}
 PRESETS["admin"] = set(CATALOG) | PROTECTED
 
@@ -76,6 +83,10 @@ def permissions(user):
         result.discard("issues.flag")
     if "holds.view" not in result:
         result.discard("holds.manage")
+    if not {"animals.view", "events.view"}.issubset(result):
+        result -= {"events.edit", "events.void", "calves.create"}
+    if "events.calving" not in result:
+        result.discard("calves.create")
     return result
 
 
