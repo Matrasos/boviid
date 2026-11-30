@@ -40,4 +40,6 @@ Sidebar spacing: no visible Ctrl+K badge. All group captions sit 4px above their
 
 Keep a 32px gap below the sidebar brand before navigation, in expanded, collapsed and mobile layouts.
 
+No application footer: omit the bottom brand and tagline row on every page.
+
 All application pages use PageHeader: a plain title on the left, contextual actions and status/count information on the right, no eyebrow or descriptive subtitle. The animal registry count is plain muted 14px text aligned to the title's baseline, without a badge, background or border. On narrow screens actions wrap below. Keep explanatory content inside sections and dialogs.

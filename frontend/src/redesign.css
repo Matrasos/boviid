@@ -341,11 +341,6 @@ textarea {
 .content:focus {
   outline: none;
 }
-.content footer {
-  margin-top: 36px;
-  padding-block: 22px;
-  font-size: 11px;
-}
 .sidebar-compact {
   --sidebar-width: 80px;
 }
@@ -1680,14 +1675,6 @@ td {
   }
   .login-form h2 {
     font-size: 27px;
-  }
-  .content footer {
-    gap: 20px;
-  }
-  .content footer > span:last-child {
-    font-size: 10px;
-    max-width: 220px;
-    text-align: right;
   }
 }
 @media (max-width: 440px) {

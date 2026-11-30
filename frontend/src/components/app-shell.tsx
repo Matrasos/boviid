@@ -400,10 +400,6 @@ export function AppShell({
               Меню
             </Button>
             {children}
-            <footer>
-              <span>Стадо</span>
-              <span>История животного начинается с точной записи.</span>
-            </footer>
           </main>
         </div>
         <Dialog open={search} onOpenChange={setSearch}>
