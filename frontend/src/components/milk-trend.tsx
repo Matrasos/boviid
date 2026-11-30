@@ -1,6 +1,5 @@
 import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "./ui/chart";
-import { day } from "@/api";
 
 export function MilkTrend({
   points,
@@ -48,9 +47,16 @@ export function MilkTrend({
         <ChartTooltip
           content={
             <ChartTooltipContent
-              labelFormatter={(value) =>
-                day(new Date(Number(value)).toISOString())
-              }
+              labelFormatter={(_, payload) => {
+                // ChartTooltipContent can pass the metric label for a numeric
+                // axis. The hovered record is the source of the actual date.
+                const timestamp = payload[0]?.payload?.timestamp;
+                const date =
+                  typeof timestamp === "number" ? new Date(timestamp) : null;
+                return date && Number.isFinite(date.getTime())
+                  ? date.toLocaleDateString("ru-RU")
+                  : "Дата не указана";
+              }}
             />
           }
         />
