@@ -244,16 +244,17 @@ export function TaskForm({
             >
               <AppSelectOption value="">Пока не назначен</AppSelectOption>
               {directory.data?.people.map((p) => (
-                <AppSelectOption key={p.id} value={p.id} textValue={p.name}>
+                <AppSelectOption
+                  key={p.id}
+                  value={p.id}
+                  textValue={p.full_name || "ФИО не указано"}
+                >
                   <span
                     className="employee-choice"
-                    title={`${p.name} — ${p.role_name}`}
+                    title={`${p.full_name || "ФИО не указано"} — ${p.role_name}`}
                   >
-                    <span>{p.name}</span>
-                    <span className="employee-choice-role">
-                      {p.role_name}
-                      {p.full_name && ` · Логин: ${p.username}`}
-                    </span>
+                    <span>{p.full_name || "ФИО не указано"}</span>
+                    <span className="employee-choice-role">{p.role_name}</span>
                   </span>
                 </AppSelectOption>
               ))}
