@@ -293,7 +293,6 @@ export function AppShell({
                       >
                         <Icon size={19} />
                         <span className="nav-label">{text}</span>
-                        {section === key && <span className="nav-active-dot" />}
                       </a>
                     </TooltipTrigger>
                     {compact && (

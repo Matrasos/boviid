@@ -231,13 +231,6 @@ textarea {
   background: var(--accent);
   font-weight: 500;
 }
-.nav-active-dot {
-  margin-left: auto;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--primary);
-}
 .sidebar-bottom {
   margin-inline: calc(-1 * var(--sidebar-gutter));
   padding: 16px var(--sidebar-gutter) 0;
@@ -395,8 +388,7 @@ textarea {
   margin-bottom: 0;
   opacity: 0;
 }
-.sidebar-compact .desktop-sidebar .user .nav-label,
-.sidebar-compact .desktop-sidebar .nav-active-dot {
+.sidebar-compact .desktop-sidebar .user .nav-label {
   display: none;
 }
 .sidebar-compact .desktop-sidebar .brand {
