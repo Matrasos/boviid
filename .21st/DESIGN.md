@@ -31,3 +31,5 @@ Sidebar refinement: keep the theme selector and employee profile together below 
 Desktop navigation: the collapse/expand button sits inside the sidebar, directly above the first section heading. Animate sidebar width, workspace offset and label visibility over 280 ms; respect prefers-reduced-motion. Keep the button available in the collapsed rail; mobile continues to use its drawer.
 
 Active navigation uses background and text color only; no trailing indicator dot.
+
+The collapse control matches navigation rows: visible «Свернуть» label when expanded, the same 19px icon, padding, font and hover surface. The collapsed rail shows the icon and «Развернуть меню» tooltip.

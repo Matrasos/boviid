@@ -250,7 +250,6 @@ export function AppShell({
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
                 className="desktop-sidebar-toggle"
                 aria-label={collapsed ? "Развернуть меню" : "Свернуть меню"}
                 aria-expanded={!collapsed}
@@ -262,11 +261,14 @@ export function AppShell({
                 ) : (
                   <PanelLeftClose size={19} aria-hidden="true" />
                 )}
+                <span className="nav-label">
+                  {collapsed ? "Развернуть" : "Свернуть"}
+                </span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="right">
-              {collapsed ? "Развернуть меню" : "Свернуть меню"}
-            </TooltipContent>
+            {compact && (
+              <TooltipContent side="right">Развернуть меню</TooltipContent>
+            )}
           </Tooltip>
         </div>
       )}

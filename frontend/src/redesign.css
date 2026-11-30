@@ -137,13 +137,14 @@ textarea {
 .sidebar-controls {
   display: flex;
   flex-shrink: 0;
-  padding-inline: 4px;
   margin-bottom: 14px;
 }
 .sidebar-controls .desktop-sidebar-toggle {
-  width: 36px;
-  height: 36px;
-  color: var(--muted-foreground);
+  width: 100%;
+  height: auto;
+  justify-content: flex-start;
+  font-weight: 400;
+  line-height: inherit;
 }
 .desktop-sidebar .nav-label {
   min-width: 0;
@@ -167,7 +168,8 @@ textarea {
     margin-bottom 280ms ease,
     opacity 160ms ease;
 }
-.desktop-sidebar nav a {
+.desktop-sidebar nav a,
+.sidebar-controls .desktop-sidebar-toggle {
   transition:
     padding 280ms ease,
     gap 280ms ease,
@@ -204,7 +206,8 @@ textarea {
   padding-inline: 12px;
 }
 .sidebar nav a,
-.mobile-sidebar nav a {
+.mobile-sidebar nav a,
+.sidebar-controls .desktop-sidebar-toggle {
   display: flex;
   align-items: center;
   padding: 11px 12px;
@@ -216,12 +219,16 @@ textarea {
   white-space: nowrap;
 }
 .sidebar nav a svg,
-.mobile-sidebar nav a svg {
+.mobile-sidebar nav a svg,
+.sidebar-controls .desktop-sidebar-toggle svg {
+  width: 19px;
+  height: 19px;
   flex-shrink: 0;
   stroke-width: 1.7;
 }
 .sidebar nav a:hover,
-.mobile-sidebar nav a:hover {
+.mobile-sidebar nav a:hover,
+.sidebar-controls .desktop-sidebar-toggle:hover {
   background: var(--secondary);
   color: var(--foreground);
 }
@@ -398,7 +405,8 @@ textarea {
 .sidebar-compact .sidebar-controls {
   justify-content: center;
 }
-.sidebar-compact .desktop-sidebar nav a {
+.sidebar-compact .desktop-sidebar nav a,
+.sidebar-compact .desktop-sidebar .desktop-sidebar-toggle {
   justify-content: center;
   padding: 12px;
   gap: 0;
