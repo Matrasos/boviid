@@ -7,13 +7,13 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock3,
+  Search,
 } from "lucide-react";
 import { api, post, useData, message, day, today } from "./api";
 import type { User, Page, Event as HerdEvent } from "./types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
 import { AppSelect, AppSelectOption } from "@/components/app-select";
 import {
   Table,
@@ -479,15 +479,18 @@ function TaskList({
         </div>
       )}
       <div className="filters">
-        <Input
-          aria-label="Поиск задач"
-          placeholder="Бирка, задача, исполнитель"
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setPage(1);
-          }}
-        />
+        <label className="search">
+          <Search size={18} />
+          <Input
+            aria-label="Поиск задач"
+            placeholder="Бирка, задача, исполнитель"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+          />
+        </label>
         <AppSelect
           aria-label="Статус задач"
           value={status}
@@ -518,16 +521,17 @@ function TaskList({
           <AppSelectOption value="today">На сегодня</AppSelectOption>
           <AppSelectOption value="overdue">Просроченные</AppSelectOption>
         </AppSelect>
-        <label className="checkline">
-          <Checkbox
-            checked={mine}
-            onCheckedChange={(v) => {
-              setMine(v === true);
-              setPage(1);
-            }}
-          />
-          Только мои задачи
-        </label>
+        <AppSelect
+          aria-label="Принадлежность задач"
+          value={mine ? "mine" : ""}
+          onValueChange={(value) => {
+            setMine(value === "mine");
+            setPage(1);
+          }}
+        >
+          <AppSelectOption value="">Все задачи</AppSelectOption>
+          <AppSelectOption value="mine">Только мои задачи</AppSelectOption>
+        </AppSelect>
       </div>
       {animal && (
         <p className="notice">
