@@ -27,3 +27,5 @@ No paid kit assets or invented farm metrics are included. 21st search still requ
 Sidebar layout: no «Моё хозяйство» card or explanatory identity-review tip. Keep theme selection and employee profile at the bottom while the navigation scrolls independently on short screens. Theme selection reuses Radix ToggleGroup and shadcn Button with keyboard navigation and persistent preference.
 
 Sidebar refinement: keep the theme selector and employee profile together below one full-width separator. The brand shows only «Стадо», without the «Управление стадом» subtitle.
+
+Desktop navigation: the collapse/expand button sits inside the sidebar, directly above the first section heading. Animate sidebar width, workspace offset and label visibility over 280 ms; respect prefers-reduced-motion. Keep the button available in the collapsed rail; mobile continues to use its drawer.

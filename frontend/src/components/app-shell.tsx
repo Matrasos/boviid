@@ -231,7 +231,7 @@ export function AppShell({
       return !v;
     });
   };
-  const navigation = (compact: boolean) => (
+  const navigation = (compact: boolean, desktop = false) => (
     <>
       <a
         href={
@@ -244,7 +244,36 @@ export function AppShell({
         <BrandMark className="brand-mark" size={38} />
         <span className="nav-label">Стадо</span>
       </a>
-      <nav aria-label="Основная навигация">
+      {desktop && (
+        <div className="sidebar-controls">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="desktop-sidebar-toggle"
+                aria-label={collapsed ? "Развернуть меню" : "Свернуть меню"}
+                aria-expanded={!collapsed}
+                aria-controls="desktop-navigation"
+                onClick={toggle}
+              >
+                {collapsed ? (
+                  <PanelLeftOpen size={19} aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose size={19} aria-hidden="true" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              {collapsed ? "Развернуть меню" : "Свернуть меню"}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      )}
+      <nav
+        id={desktop ? "desktop-navigation" : undefined}
+        aria-label="Основная навигация"
+      >
         {groups.map((group) => {
           const links = nav.filter(
             ([key]) => group.keys.includes(key) && can(user, navAccess[key]),
@@ -316,7 +345,7 @@ export function AppShell({
           Перейти к содержимому
         </a>
         <aside className="sidebar desktop-sidebar">
-          {navigation(collapsed)}
+          {navigation(collapsed, true)}
         </aside>
         <Sheet open={mobile} onOpenChange={setMobile}>
           <SheetContent side="left" className="mobile-sidebar">
@@ -330,19 +359,6 @@ export function AppShell({
         <div className="workspace">
           <header className="app-header">
             <div className="header-start">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="desktop-sidebar-toggle"
-                aria-label={collapsed ? "Развернуть меню" : "Свернуть меню"}
-                onClick={toggle}
-              >
-                {collapsed ? (
-                  <PanelLeftOpen size={19} />
-                ) : (
-                  <PanelLeftClose size={19} />
-                )}
-              </Button>
               <Button
                 variant="ghost"
                 size="icon"
