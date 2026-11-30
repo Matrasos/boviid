@@ -36,7 +36,7 @@ function Value({
   return <span className="audit-value">{auditText(value, field)}</span>;
 }
 
-function RecordFields({ data }: { data: AuditRecord }) {
+export function RecordFields({ data }: { data: AuditRecord }) {
   return (
     <dl className="audit-record-fields">
       {Object.entries(data).map(([key, value]) => (
@@ -53,8 +53,12 @@ function RecordFields({ data }: { data: AuditRecord }) {
 
 export function AuditDetails({
   details: rawDetails,
+  showFullRecord = true,
+  showSavedData = true,
 }: {
   details: Record<string, unknown>;
+  showFullRecord?: boolean;
+  showSavedData?: boolean;
 }) {
   const details: AuditRecord = isRecord(rawDetails) ? rawDetails : {};
   const before = details.before,
@@ -109,7 +113,7 @@ export function AuditDetails({
       {comparable && changes.length === 0 && !passwordChanged && (
         <p className="muted">Значения полей не изменились.</p>
       )}
-      {!comparable && isRecord(after) && (
+      {showSavedData && !comparable && isRecord(after) && (
         <section className="audit-created">
           <h3>Сохранённые данные</h3>
           <RecordFields data={after} />
@@ -118,7 +122,7 @@ export function AuditDetails({
       {!hasDetails && (
         <p className="muted">Дополнительных сведений у этой записи нет.</p>
       )}
-      {hasDetails && (
+      {showFullRecord && hasDetails && (
         <details
           className="audit-full-record"
           open={!comparable && !isRecord(after)}

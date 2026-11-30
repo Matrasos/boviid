@@ -112,6 +112,7 @@ import {
 import type { CalfDraft } from "./event-controls";
 import { StaffPage } from "./management";
 import { AuditLog } from "./audit-log";
+import { AuditReport } from "./audit-report";
 import { OperationsPage, TaskForm } from "./operations";
 import {
   AnimalPicker,
@@ -2502,7 +2503,16 @@ function App() {
       ) : section === "holds" ? (
         <Holds user={user} />
       ) : section === "audit" ? (
-        <AuditLog />
+        path.split("/")[1] ? (
+          <AuditReport
+            key={path}
+            id={path.split("/")[1]}
+            query={query}
+            user={user}
+          />
+        ) : (
+          <AuditLog key={query} initialQuery={query} />
+        )
       ) : (
         <Empty text="Страница не найдена" />
       )}

@@ -858,6 +858,28 @@ class Imports(APIView):
         )
 
 
+def audit_json(entry):
+    return {
+        "id": entry.id,
+        "action": entry.action,
+        "animal_label": (entry.animal.inj or entry.animal.inventory) if entry.animal else None,
+        "username": entry.user.username if entry.user else "Система",
+        "full_name": entry.user.get_full_name().strip() if entry.user else "Система",
+        "created_at": entry.created_at,
+        "details": entry.details,
+        "animal_id": str(entry.animal_id) if entry.animal_id else None,
+    }
+
+
+class AuditDetail(APIView):
+    def get(self, request, pk):
+        require(request.user, "audit.view")
+        entry = Audit.objects.select_related("user", "animal").filter(pk=pk).first()
+        if not entry:
+            raise NotFound("Запись журнала не найдена.")
+        return Response(audit_json(entry))
+
+
 class AuditLog(APIView):
     def get(self, request):
         require(request.user, "audit.view")
@@ -883,24 +905,7 @@ class AuditLog(APIView):
                 except ValueError:
                     raise ValidationError("Проверьте дату фильтра.")
                 qs = qs.filter(**{lookup: date})
-        return Response(
-            page(
-                qs,
-                request,
-                lambda x: {
-                    "id": x.id,
-                    "action": x.action,
-                    "animal_label": (x.animal.inj or x.animal.inventory)
-                    if x.animal
-                    else None,
-                    "username": x.user.username if x.user else "Система",
-                    "full_name": x.user.get_full_name().strip() if x.user else "Система",
-                    "created_at": x.created_at,
-                    "details": x.details,
-                    "animal_id": str(x.animal_id) if x.animal_id else None,
-                },
-            )
-        )
+        return Response(page(qs, request, audit_json))
 
 
 class Holds(APIView):

@@ -29,6 +29,7 @@ urlpatterns = [
     path("api/issues/<int:pk>/resolve/", api.ResolveIssue.as_view()),
     path("api/imports/", api.Imports.as_view()),
     path("api/audit/", api.AuditLog.as_view()),
+    path("api/audit/<int:pk>/", api.AuditDetail.as_view()),
     path("api/holds/", api.Holds.as_view()),
     path("api/holds/<int:pk>/", api.HoldDetail.as_view()),
     path("api/export/", api.Export.as_view()),

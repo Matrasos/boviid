@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import {
-  ArrowUpRight,
+  ArrowRight,
   CalendarDays,
   ChevronRight,
   History,
@@ -11,8 +11,14 @@ import {
 import { useData } from "./api";
 import type { Page } from "./types";
 import { actionLabels } from "./workflow";
-import { isRecord, type AuditRecord } from "@/lib/audit-data";
-import { AuditDetails } from "@/components/audit-details";
+import {
+  auditActor,
+  auditSubject,
+  auditTimestamp,
+  type AuditEntry,
+} from "@/lib/audit-entry";
+import { AuditSummary } from "@/components/audit-summary";
+import { AuditMetadata } from "@/components/audit-metadata";
 import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { Button } from "@/components/ui/button";
@@ -21,55 +27,26 @@ import { AppSelect, AppSelectOption } from "@/components/app-select";
 import { DatePicker } from "@/components/date-picker";
 import { ErrorMessage, Window } from "@/components/workflow-ui";
 
-type AuditEntry = {
-  id: number;
-  action: string;
-  username: string;
-  full_name?: string;
-  created_at: string;
-  details: AuditRecord;
-  animal_id: string | null;
-  animal_label: string | null;
-};
-const timestamp = (entry: AuditEntry) =>
-  new Date(entry.created_at).toLocaleString("ru-RU", {
-    timeZone: "Asia/Qyzylorda",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-const actor = (entry: AuditEntry) => entry.full_name?.trim() || entry.username;
-function subject(entry: AuditEntry): string {
-  const d = entry.details,
-    after = isRecord(d.after) ? d.after : {},
-    before = isRecord(d.before) ? d.before : {};
-  if (entry.action.startsWith("user."))
-    return `Сотрудник: ${after.full_name || before.full_name || d.username || after.username || "ФИО не указано"}`;
-  if (entry.action.startsWith("role."))
-    return `Роль: ${after.name || d.name || before.name || "Без названия"}`;
-  if (entry.animal_id) return `Животное: ${entry.animal_label || "Без номера"}`;
-  if (entry.action.startsWith("task."))
-    return String(after.title || before.title || d.title || "План работ");
-  if (entry.action.startsWith("session.")) return "Учётная запись сотрудника";
-  if (entry.action.startsWith("import.")) return "Исходные данные";
-  if (entry.action.startsWith("operations."))
-    return "Производственный контроль";
-  return "Запись хозяйства";
-}
-
-export function AuditLog() {
-  const [n, setN] = useState(1),
-    [q, setQ] = useState(""),
-    [action, setAction] = useState(""),
-    [from, setFrom] = useState(""),
-    [to, setTo] = useState("");
+export function AuditLog({ initialQuery = "" }: { initialQuery?: string }) {
+  const initial = new URLSearchParams(initialQuery);
+  const [n, setN] = useState(
+      Math.max(1, parseInt(initial.get("page") || "1", 10) || 1),
+    ),
+    [q, setQ] = useState(initial.get("q") || ""),
+    [action, setAction] = useState(initial.get("action") || ""),
+    [from, setFrom] = useState(initial.get("from") || ""),
+    [to, setTo] = useState(initial.get("to") || "");
+  const filters = new URLSearchParams({
+    page: String(n),
+    q,
+    action,
+    from,
+    to,
+  }).toString();
   const [selected, setSelected] = useState<AuditEntry | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const { data, error, loading } = useData<Page<AuditEntry>>(
-    "/audit/?" + new URLSearchParams({ page: String(n), q, action, from, to }),
+    "/audit/?" + filters,
   );
   return (
     <>
@@ -143,15 +120,15 @@ export function AuditLog() {
                   </div>
                   <div className="audit-entry-body">
                     <h2>{actionLabels[entry.action] || entry.action}</h2>
-                    <p className="audit-subject">{subject(entry)}</p>
+                    <p className="audit-subject">{auditSubject(entry)}</p>
                     <div className="audit-entry-meta">
                       <span>
                         <UserRound size={15} aria-hidden="true" />
-                        {actor(entry)}
+                        {auditActor(entry)}
                       </span>
                       <time dateTime={entry.created_at}>
                         <CalendarDays size={15} aria-hidden="true" />
-                        {timestamp(entry)}
+                        {auditTimestamp(entry)}
                       </time>
                     </div>
                   </div>
@@ -195,42 +172,31 @@ export function AuditLog() {
             trigger.current?.focus();
           }}
         >
-          <dl className="audit-modal-meta">
-            <div>
-              <dt>
-                <UserRound size={16} aria-hidden="true" />
-                Кто выполнил
-              </dt>
-              <dd>{actor(selected)}</dd>
-            </div>
-            <div>
-              <dt>
-                <CalendarDays size={16} aria-hidden="true" />
-                Дата и время
-              </dt>
-              <dd>{timestamp(selected)}</dd>
-            </div>
-            <div className="audit-modal-subject">
-              <dt>Объект изменения</dt>
-              <dd>{subject(selected)}</dd>
-            </div>
-          </dl>
-          <AuditDetails details={selected.details} />
+          <AuditMetadata entry={selected} />
+          <AuditSummary details={selected.details} />
           <div className="modal-actions">
             <Button variant="outline" onClick={() => setSelected(null)}>
               Закрыть
             </Button>
-            {selected.animal_id && (
-              <Button asChild>
-                <a
-                  href={`#animals/${selected.animal_id}`}
-                  onClick={() => setSelected(null)}
-                >
-                  Паспорт животного
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </Button>
-            )}
+            <Button asChild>
+              <a
+                href={`#audit/${selected.id}?${filters}`}
+                onClick={(e) => {
+                  if (
+                    e.button === 0 &&
+                    !e.ctrlKey &&
+                    !e.metaKey &&
+                    !e.shiftKey &&
+                    !e.altKey
+                  ) {
+                    window.history.replaceState(null, "", `#audit?${filters}`);
+                    setSelected(null);
+                  }
+                }}
+              >
+                Полный отчёт <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            </Button>
           </div>
         </Window>
       )}

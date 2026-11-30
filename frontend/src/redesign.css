@@ -89,7 +89,9 @@ h2 {
   gap: 10px;
 }
 [data-slot="dialog-content"] .modal-actions > button,
+[data-slot="dialog-content"] .modal-actions > [data-slot="button"],
 [data-slot="dialog-footer"] > button,
+[data-slot="dialog-footer"] > [data-slot="button"],
 .parent-picker-footer > button {
   width: 100%;
   min-width: 0;

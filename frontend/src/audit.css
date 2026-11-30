@@ -228,6 +228,115 @@
   padding: 16px;
   border-top: 1px solid var(--border);
 }
+.audit-summary {
+  display: grid;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  min-width: 0;
+}
+.audit-summary h3,
+.audit-summary p {
+  margin: 0;
+}
+.audit-summary h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.audit-summary-fields {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.audit-summary-fields > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  border: 0;
+  padding: 0;
+}
+.audit-summary-fields dt {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.audit-summary-fields dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.audit-summary-fields dd > span {
+  max-width: 100%;
+}
+.audit-summary-fields dd > svg {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+.audit-summary-before {
+  color: var(--muted-foreground);
+}
+.audit-summary-reason {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.audit-report {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.audit-report .panel {
+  margin: 0;
+  min-width: 0;
+}
+.audit-report h2 {
+  margin: 0 0 20px;
+}
+.audit-report-overview .audit-modal-meta {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.audit-report-overview .audit-modal-subject {
+  grid-column: auto;
+}
+.audit-snapshots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.audit-snapshot:only-child {
+  grid-column: 1 / -1;
+}
+.audit-report .audit-record-fields {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.audit-snapshot > .audit-record-fields > div {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.audit-snapshot > .audit-record-fields > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+@media (max-width: 1020px) {
+  .audit-snapshots,
+  .audit-report-overview .audit-modal-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 640px) {
   .audit-entry {
     grid-template-columns: 32px minmax(0, 1fr);

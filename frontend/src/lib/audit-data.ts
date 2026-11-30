@@ -46,6 +46,7 @@ const rights: Record<string, string> = {
   ),
 };
 const labels: Record<string, string> = {
+  value: "Значение",
   bull: "Бык",
   sexed: "Сексированное семя",
   technician: "Техник",
