@@ -862,19 +862,6 @@ textarea {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.data-freshness {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted-foreground);
-  font-size: 11px;
-  margin-top: 20px;
-  line-height: 1.7;
-}
-.data-freshness svg {
-  flex-shrink: 0;
-}
-
 /* The registry keeps its dense table and offers readable passport tiles. */
 .registry-toolbar {
   display: flex;
@@ -1691,9 +1678,6 @@ td {
   }
   .metric-bottom {
     align-items: flex-end;
-  }
-  .data-freshness {
-    align-items: flex-start;
   }
   .registry-toolbar > div:first-child > span {
     font-size: 11px;

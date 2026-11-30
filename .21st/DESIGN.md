@@ -40,7 +40,7 @@ Sidebar spacing: no visible Ctrl+K badge. All group captions sit 4px above their
 
 Keep a 32px gap below the sidebar brand before navigation, in expanded, collapsed and mobile layouts.
 
-No application footer: omit the bottom brand and tagline row on every page.
+No application footer: omit the bottom brand and tagline row on every page. Also omit the dashboard's bottom note about the original history date.
 
 The page container fills all available width beside the sidebar, with no maximum width. Keep horizontal padding at 32px on desktop, 24px at viewport widths up to 1200px, and 16px up to 720px.
 

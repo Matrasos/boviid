@@ -10,7 +10,6 @@ import {
   CalendarDays,
   Link2,
   Layers,
-  Clock3,
   Milk,
 } from "lucide-react";
 import { Pie, PieChart, Cell } from "recharts";
@@ -388,13 +387,6 @@ export function DashboardView({
           </Card>
         )}
       </div>
-      {d.as_of && (
-        <div className="data-freshness">
-          <Clock3 size={15} />
-          Исходная история по {day(d.as_of)}. Новые записи сотрудников дополняют
-          её.
-        </div>
-      )}
     </div>
   );
 }
