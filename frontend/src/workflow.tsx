@@ -217,11 +217,13 @@ export function ReviewIssue({
   user,
   onClose,
   onSave,
+  onCloseAutoFocus,
 }: {
   issue: Issue;
   user: User;
   onClose: () => void;
   onSave: () => void;
+  onCloseAutoFocus?: React.ComponentProps<typeof Window>["onCloseAutoFocus"];
 }) {
   const [chosen, setChosen] = useState<Animal | null>(null),
     [targetId, setTargetId] = useState(i.candidates[0]?.id || ""),
@@ -276,6 +278,7 @@ export function ReviewIssue({
       title={i.title}
       description="Исходные данные сохраняются. Решения о совпадениях принимает главный администратор."
       onClose={onClose}
+      onCloseAutoFocus={onCloseAutoFocus}
     >
       <p>{i.message}</p>
       {i.resolution && (

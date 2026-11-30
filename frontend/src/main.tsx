@@ -5,6 +5,7 @@ import { AnimalSelect, type AnimalSelection } from "@/components/animal-select";
 import { ParentPicker, type ParentSelection } from "@/components/parent-picker";
 import { BrandMark } from "@/components/brand-mark";
 import { CsvExportButton } from "@/components/csv-export-button";
+import { IssueListItem } from "@/components/issue-list-item";
 import { Toaster } from "@/components/ui/sonner";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -2074,6 +2075,7 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
 }
 
 function Issues({ user, query }: { user: User; query: string }) {
+  const issueTrigger = useRef<HTMLButtonElement | null>(null);
   const params = new URLSearchParams(query);
   const animal = params.get("animal") || "",
     category = params.get("category") || "",
@@ -2249,49 +2251,20 @@ function Issues({ user, query }: { user: User; query: string }) {
         {pending ? (
           <Loading />
         ) : error ? null : data?.results.length ? (
-          <div className="issues-list">
+          <ul className="issue-entries" aria-label="Замечания к данным">
             {data.results.map((i) => (
-              <button
-                className="issue-card"
+              <IssueListItem
                 key={i.id}
-                onClick={() => setSelected(i)}
-              >
-                <span className="issue-icon">
-                  <ShieldAlert size={20} />
-                </span>
-                <div>
-                  <div className="inline">
-                    <strong>{i.title}</strong>
-                    <Badge>{categories[i.category]}</Badge>
-                    {(status === "all" || status === "unresolved") && (
-                      <Badge
-                        tone={
-                          i.status === "resolved"
-                            ? "green"
-                            : i.status === "deferred"
-                              ? "amber"
-                              : undefined
-                        }
-                      >
-                        {i.status === "open"
-                          ? "Открыто"
-                          : i.status === "resolved"
-                            ? "Решено"
-                            : "Отложено"}
-                      </Badge>
-                    )}
-                  </div>
-                  <p>{i.message}</p>
-                  <small>
-                    {i.event
-                      ? `${i.event.source_sheet} · строка ${i.event.source_row} · ${day(i.event.date)}`
-                      : `${fmt(i.evidence.sheet || "Реестр")} · ${fmt(i.evidence.row || i.evidence.rows || i.evidence.value)}`}
-                  </small>
-                </div>
-                <ChevronRight size={18} />
-              </button>
+                issue={i}
+                categoryLabel={categories[i.category] || i.category}
+                showStatus={status === "all" || status === "unresolved"}
+                onOpen={(trigger) => {
+                  issueTrigger.current = trigger;
+                  setSelected(i);
+                }}
+              />
             ))}
-          </div>
+          </ul>
         ) : (
           <Empty text="Замечаний по этому фильтру нет" />
         )}
@@ -2308,6 +2281,12 @@ function Issues({ user, query }: { user: User; query: string }) {
           issue={selected}
           user={user}
           onClose={() => setSelected(null)}
+          onCloseAutoFocus={(event) => {
+            if (issueTrigger.current?.isConnected) {
+              event.preventDefault();
+              issueTrigger.current.focus();
+            }
+          }}
           onSave={() => {
             setSelected(null);
             setRev(rev + 1);
