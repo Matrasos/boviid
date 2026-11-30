@@ -8,7 +8,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError, NotFoun
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .domain import role, ROLES, WRITE_KINDS, text
-from .models import AccessProfile, AccessRole, Audit, Event
+from .models import AccessProfile, AccessRole, BaseRoleSettings, Audit, Event
 
 CATALOG = {
     "overview.view": "Раздел: рабочий стол",
@@ -61,19 +61,28 @@ for key in ("zootechnician", "veterinarian", "manager"):
 PRESETS["admin"] = set(CATALOG) | PROTECTED
 
 
+def base_role(code):
+    settings = BaseRoleSettings.objects.filter(pk=code).first()
+    return {
+        "code": code,
+        "name": settings.name if settings else ROLES[code],
+        "permissions": settings.permissions if settings else sorted(PRESETS[code]),
+        "version": settings.version if settings else 0,
+    }
+
+
 def permissions(user):
     if not user.is_active:
         return set()
     if user.is_superuser:
         return set(CATALOG) | PROTECTED
     # A legacy group named admin must never elevate a non-superuser.
-    result = (
-        set(PRESETS.get(role(user) if role(user) != "admin" else "manager", set()))
-        - PROTECTED
-    )
-    profile = AccessProfile.objects.filter(user=user).first()
+    profile = AccessProfile.objects.filter(user=user).select_related("custom_role").first()
     if profile and profile.custom_role_id:
         result = set(profile.custom_role.permissions) & set(CATALOG)
+    else:
+        code = role(user)
+        result = set(base_role(code if code != "admin" else "manager")["permissions"]) & set(CATALOG)
     for key, allowed in (profile.overrides if profile else {}).items():
         if key in CATALOG:
             if allowed:
@@ -122,6 +131,8 @@ def require(user, key):
 
 def employee_identity(user):
     r = "admin" if user.is_superuser else role(user)
+    if r == "admin" and not user.is_superuser:
+        r = "manager"
     p = AccessProfile.objects.filter(user=user).select_related("custom_role").first()
     if not user.is_superuser and p and p.custom_role_id:
         r = f"custom:{p.custom_role_id}"
@@ -132,7 +143,7 @@ def employee_identity(user):
         "role": r,
         "role_name": "Главный администратор"
         if r == "admin"
-        else (p.custom_role.name if p and p.custom_role_id else ROLES[r]),
+        else (p.custom_role.name if p and p.custom_role_id else base_role(r)["name"]),
     }
 
 
@@ -238,17 +249,22 @@ def update_user(user, data, actor, creating=False):
 class Staff(APIView):
     def get(self, request):
         require(request.user, "users.manage")
+        users = [user_json(u, True) for u in User.objects.order_by("username")]
+        bases = [
+            {**base_role(code), "members": sum(u["role"] == code for u in users)}
+            for code in ROLES if code != "admin"
+        ]
+        customs = list(AccessRole.objects.all())
         return Response(
             {
-                "users": [
-                    user_json(u, True) for u in User.objects.order_by("username")
-                ],
+                "users": users,
                 "catalog": CATALOG,
                 "roles": {
-                    **ROLES,
+                    **{r["code"]: r["name"] for r in bases},
                     "admin": "Главный администратор",
-                    **{f"custom:{r.pk}": r.name for r in AccessRole.objects.all()},
+                    **{f"custom:{r.pk}": r.name for r in customs},
                 },
+                "base_roles": bases,
                 "custom_roles": [
                     {
                         "id": r.pk,
@@ -257,13 +273,14 @@ class Staff(APIView):
                         "version": r.version,
                         "members": r.members.count(),
                     }
-                    for r in AccessRole.objects.all()
+                    for r in customs
                 ],
                 "presets": {
-                    **{k: sorted(v) for k, v in PRESETS.items()},
+                    **{r["code"]: r["permissions"] for r in bases},
+                    "admin": sorted(PRESETS["admin"]),
                     **{
                         f"custom:{r.pk}": r.permissions
-                        for r in AccessRole.objects.all()
+                        for r in customs
                     },
                 },
             }
@@ -291,12 +308,7 @@ class Roles(APIView):
         require(request.user, "users.manage")
         name = text(request.data.get("name"))
         rights = request.data.get("permissions")
-        if (
-            not name
-            or len(name) > 100
-            or AccessRole.objects.filter(name__iexact=name).exists()
-        ):
-            raise ValidationError("Укажите уникальное название роли до 100 символов.")
+        validate_role_name(name)
         validate_rights(rights)
         r = AccessRole.objects.create(name=name, permissions=sorted(set(rights)))
         Audit.objects.create(
@@ -316,6 +328,49 @@ def validate_rights(rights):
         )
 
 
+def validate_role_name(name, custom_id=None, base_code=None):
+    names = [base_role(code)["name"] for code in ROLES if code not in ("admin", base_code)]
+    if (
+        not name or len(name) > 100
+        or name.casefold() in {"главный администратор", "администратор", *(n.casefold() for n in names)}
+        or AccessRole.objects.filter(name__iexact=name).exclude(pk=custom_id).exists()
+    ):
+        raise ValidationError("Укажите уникальное название роли до 100 символов.")
+
+
+class BaseRoleDetail(APIView):
+    @transaction.atomic
+    def patch(self, request, code):
+        require(request.user, "users.manage")
+        if code == "admin":
+            raise ValidationError("Главный администратор всегда имеет полный доступ.")
+        if code not in ROLES:
+            raise NotFound()
+        name = text(request.data.get("name"))
+        rights = request.data.get("permissions")
+        validate_role_name(name, base_code=code)
+        validate_rights(rights)
+        # The initial version is 0. Lock after get_or_create to reject concurrent
+        # first edits too, while preserving all existing group assignments.
+        BaseRoleSettings.objects.get_or_create(
+            code=code, defaults={"name": ROLES[code], "permissions": sorted(PRESETS[code])},
+        )
+        settings = BaseRoleSettings.objects.select_for_update().get(pk=code)
+        if request.data.get("version") != settings.version:
+            raise ValidationError("Роль уже изменена. Обновите страницу.")
+        before = {"name": settings.name, "permissions": settings.permissions}
+        settings.name = name
+        settings.permissions = sorted(set(rights))
+        settings.version += 1
+        settings.save()
+        Audit.objects.create(
+            user=request.user, action="role.updated",
+            details={"role_code": code, "before": before,
+                     "after": {"name": settings.name, "permissions": settings.permissions}},
+        )
+        return Response({"ok": True})
+
+
 class RoleDetail(APIView):
     @transaction.atomic
     def patch(self, request, pk):
@@ -327,12 +382,7 @@ class RoleDetail(APIView):
             raise ValidationError("Роль уже изменена. Обновите страницу.")
         name = text(request.data.get("name"))
         rights = request.data.get("permissions")
-        if (
-            not name
-            or len(name) > 100
-            or AccessRole.objects.filter(name__iexact=name).exclude(pk=pk).exists()
-        ):
-            raise ValidationError("Укажите уникальное название роли до 100 символов.")
+        validate_role_name(name, custom_id=pk)
         validate_rights(rights)
         before = {"name": r.name, "permissions": r.permissions}
         r.name, r.permissions = name, sorted(set(rights))

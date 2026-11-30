@@ -159,6 +159,13 @@ class MilkHold(models.Model):
     release_note = models.TextField(blank=True)
 
 
+class BaseRoleSettings(models.Model):
+    code = models.CharField(max_length=32, primary_key=True)
+    name = models.CharField(max_length=100)
+    permissions = models.JSONField(default=list)
+    version = models.PositiveIntegerField(default=0)
+
+
 class AccessRole(models.Model):
     name = models.CharField(max_length=100, unique=True)
     permissions = models.JSONField(default=list)

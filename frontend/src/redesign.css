@@ -2326,11 +2326,14 @@ td {
   gap: 16px;
 }
 .role-item {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 16px;
   padding: 20px;
   background: var(--subtle);
   border: 1px solid var(--border);
   border-radius: 14px;
-  align-items: flex-start;
+  align-items: center;
 }
 .role-item > svg {
   color: var(--primary);
@@ -2339,9 +2342,14 @@ td {
   min-width: 0;
   flex: 1 1 170px;
 }
-.role-item > details {
-  flex-basis: 100%;
-  width: 100%;
+@media (max-width: 640px) {
+  .role-item {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+  .role-item > button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }
 .rights-matrix th:first-child {
   min-width: 200px;

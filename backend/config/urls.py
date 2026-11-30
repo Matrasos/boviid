@@ -12,6 +12,7 @@ urlpatterns = [
     path("api/staff/", access.Staff.as_view()),
     path("api/staff/<int:pk>/", access.StaffDetail.as_view()),
     path("api/roles/", access.Roles.as_view()),
+    path("api/roles/base/<str:code>/", access.BaseRoleDetail.as_view()),
     path("api/roles/<int:pk>/", access.RoleDetail.as_view()),
     path("api/csrf/", api.Csrf.as_view()),
     path("api/login/", api.Login.as_view()),
