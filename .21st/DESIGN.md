@@ -37,3 +37,5 @@ The collapse control matches navigation rows: visible «Свернуть» label
 No application top header or breadcrumb bar. Group «Навигация» contains collapse and global search actions styled like menu rows; search follows collapse and supports Ctrl/Cmd+K. On mobile, a small sticky «Меню» button in the content opens the drawer. Closing the drawer for search must preserve input focus; Escape returns focus to the visible trigger.
 
 Sidebar spacing: no visible Ctrl+K badge. All group captions sit 4px above their first row. In the collapsed rail, all action and navigation rows are 44px high with a uniform 4px gap, including across group boundaries; preserve collapse animation and the keyboard shortcut.
+
+Keep a 32px gap below the sidebar brand before navigation, in expanded, collapsed and mobile layouts.
