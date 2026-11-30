@@ -994,7 +994,7 @@ export function OperationsPage({ user }: { user: User }) {
           )}
         </TabsList>
         <section className="panel">
-          <TabsContent value="tasks">
+          <TabsContent value="tasks" className="task-plan">
             <TaskList
               user={user}
               creating={creating}
