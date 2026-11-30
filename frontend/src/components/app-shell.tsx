@@ -287,7 +287,6 @@ export function AppShell({
             >
               <Search size={19} aria-hidden="true" />
               <span className="nav-label">Поиск</span>
-              {desktop && <kbd className="sidebar-shortcut">Ctrl K</kbd>}
             </Button>
           </TooltipTrigger>
           {compact && (

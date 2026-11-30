@@ -140,6 +140,7 @@ textarea {
   flex-shrink: 0;
   gap: 4px;
   margin-bottom: 25px;
+  transition: margin-bottom 280ms ease;
 }
 .sidebar-controls .sidebar-action {
   width: 100%;
@@ -193,6 +194,7 @@ textarea {
   flex-direction: column;
   gap: 25px;
   overflow-y: auto;
+  transition: gap 280ms ease;
 }
 .nav-group {
   display: flex;
@@ -201,7 +203,7 @@ textarea {
   gap: 4px;
 }
 .nav-caption {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 11px;
   letter-spacing: 0;
   font-weight: 500;
@@ -314,18 +316,6 @@ textarea {
 .content > .mobile-menu {
   display: none;
 }
-.sidebar-shortcut {
-  margin-left: auto;
-  padding: 2px 4px;
-  font-family: inherit;
-  font-size: 10px;
-  line-height: 1.4;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-}
-.sidebar-compact .desktop-sidebar .sidebar-shortcut {
-  display: none;
-}
 .content {
   padding: 30px 32px 0;
   max-width: 1600px;
@@ -364,12 +354,18 @@ textarea {
 }
 .sidebar-compact .sidebar-controls {
   justify-content: center;
+  margin-bottom: 0;
+}
+.sidebar-compact .desktop-sidebar nav {
+  gap: 0;
 }
 .sidebar-compact .desktop-sidebar nav a,
 .sidebar-compact .desktop-sidebar .sidebar-action {
   justify-content: center;
   padding: 12px;
   gap: 0;
+  height: 44px;
+  min-height: 44px;
 }
 .sidebar-compact .desktop-sidebar .user {
   flex-direction: column;
