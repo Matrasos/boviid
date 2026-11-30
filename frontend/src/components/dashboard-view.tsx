@@ -175,7 +175,6 @@ export function DashboardView({
       <div className="page-head">
         <div>
           <h1>Рабочий стол</h1>
-          <p>Стадо, задачи и события — всё под рукой.</p>
         </div>
         <span className="today-chip">
           <CalendarDays size={16} />
