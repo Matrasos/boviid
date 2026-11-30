@@ -242,9 +242,7 @@ export function AppShell({
         className="brand"
         aria-label="Стадо — начало"
       >
-        <span className="brand-mark">
-          <BrandMark size={29} />
-        </span>
+        <BrandMark className="brand-mark" size={38} />
         <span className="nav-label">
           Стадо<span className="brand-caption">Управление стадом</span>
         </span>

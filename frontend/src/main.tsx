@@ -395,9 +395,7 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
     <main className="login">
       <div className="login-story">
         <div className="brand">
-          <span className="brand-mark">
-            <BrandMark size={30} />
-          </span>
+          <BrandMark className="brand-mark" size={38} />
           Стадо
         </div>
         <div>

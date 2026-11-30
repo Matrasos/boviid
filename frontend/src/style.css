@@ -317,9 +317,7 @@
     justify-content: center;
     width: 36px;
     height: 36px;
-    background: var(--brand-bg);
-    color: var(--brand-text);
-    border-radius: 10px;
+    background: transparent;
   }
   .brand-dot {
     width: 5px;
@@ -1317,10 +1315,6 @@
     flex-direction: column;
     justify-content: space-between;
     min-height: 100dvh;
-  }
-  .login-story .brand-mark {
-    background: var(--brand-bg);
-    color: var(--brand-text);
   }
   .login-story .eyebrow {
     color: var(--story-muted);
