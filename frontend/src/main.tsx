@@ -11,14 +11,12 @@ import {
   Tag,
   ClipboardList,
   ShieldAlert,
-  Upload,
   Search,
   Plus,
   ArrowUpRight,
   ArrowLeft,
   ChevronRight,
   Printer,
-  Check,
   AlertCircle,
   Milk,
   FileSpreadsheet,
@@ -2179,116 +2177,16 @@ function Issues({
   );
 }
 
-function Imports({ user }: { user: User }) {
-  const [rev, setRev] = useState(0),
-    [file, setFile] = useState<File | null>(null),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [success, setSuccess] = useState("");
-  const { data, loading } = useData<any[]>("/imports/", rev);
-  async function upload() {
-    if (!file) return;
-    setBusy(true);
-    setError("");
-    setSuccess("");
-    try {
-      const f = new FormData();
-      f.append("file", file);
-      const r = await api("/imports/", { method: "POST", body: f });
-      setSuccess(
-        r.repeated
-          ? "Этот файл уже загружен. Дубликаты не созданы."
-          : `Импорт завершён: ${num(r.report.rows)} строк сохранено.`,
-      );
-      setRev(rev + 1);
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setBusy(false);
-    }
-  }
+function Imports() {
+  const { data, error, loading } = useData<any[]>("/imports/");
   return (
     <>
-      <PageHeader title="Импорт Excel" />
-      <div className="grid-two">
-        <section className="panel">
-          <FileSpreadsheet className="large-icon" size={35} />
-          <h2>Первичная загрузка</h2>
-          <p className="muted">
-            Один XLSX: реестр, быки и семь журналов событий. Проверяем названия
-            листов, столбцы, даты и связи.
-          </p>
-          {can(user, "imports.manage") ? (
-            <>
-              <label className="upload">
-                <Upload size={25} />
-                <strong>{file ? file.name : "Выберите файл кейса"}</strong>
-                <span>XLSX · до 10 МБ</span>
-                <Input
-                  aria-label="Excel для импорта"
-                  type="file"
-                  accept=".xlsx"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
-                />
-              </label>
-              <ErrorBox text={error} />
-              {success && (
-                <div className="success">
-                  <Check size={18} />
-                  {success}
-                </div>
-              )}
-              <Button disabled={!file || busy} onClick={upload}>
-                {busy ? (
-                  <>
-                    <LoaderCircle size={18} className="spin" /> Проверяем и
-                    импортируем…
-                  </>
-                ) : (
-                  <>
-                    Загрузить данные <ArrowRight size={17} />
-                  </>
-                )}
-              </Button>
-            </>
-          ) : (
-            <div className="notice">
-              Загрузка исходных данных доступна главному администратору.
-            </div>
-          )}
-        </section>
-        <section className="panel">
-          <h2>Как работает загрузка</h2>
-          <ol className="steps">
-            <li>
-              <strong>Проверка структуры</strong>
-              <p>Если шаблон или даты неверны, миграция целиком отменяется.</p>
-            </li>
-            <li>
-              <strong>Сопоставление записей</strong>
-              <p>
-                Учитываем идентификаторы и даты жизни. Спорные связи оставляем
-                на проверку.
-              </p>
-            </li>
-            <li>
-              <strong>Сохранение источников</strong>
-              <p>
-                У каждого события остаются лист, строка и исходные значения.
-              </p>
-            </li>
-          </ol>
-          <div className="notice">
-            Повтор того же файла безопасен. Замена новым Excel пока отключена:
-            правила обновления нужно согласовать с хозяйством. Дальнейшие
-            события вносятся через паспорт.
-          </div>
-        </section>
-      </div>
+      <PageHeader title="История загрузок" />
       <section className="panel">
-        <h2>История загрузок</h2>
         {loading ? (
           <Loading />
+        ) : error ? (
+          <ErrorBox text={error} />
         ) : data?.length ? (
           data.map((b) => (
             <div key={b.id}>
@@ -2683,7 +2581,7 @@ function App() {
       ) : section === "staff" ? (
         <StaffPage current={user} />
       ) : section === "imports" ? (
-        <Imports user={user} />
+        <Imports />
       ) : section === "holds" ? (
         <Holds user={user} />
       ) : section === "audit" ? (
