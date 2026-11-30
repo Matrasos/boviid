@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogHeader,
+  DialogFooter,
   DialogTitle,
   DialogTrigger,
 } from "./ui/dialog";
@@ -43,6 +44,7 @@ export function ParentPicker({
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<ParentSelection | null>(value);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [options, setOptions] = useState<ParentSelection[]>([]);
@@ -124,10 +126,7 @@ export function ParentPicker({
     : options.filter((o) =>
         `${o.label} ${o.detail}`.toLocaleLowerCase().includes(normalized),
       );
-  function choose(option: ParentSelection | null) {
-    onChange(option);
-    setOpen(false);
-  }
+  const changed = (draft?.id || null) !== (value?.id || null);
   return (
     <div className="field">
       <FieldLabel
@@ -143,6 +142,7 @@ export function ParentPicker({
         open={open}
         onOpenChange={(next) => {
           if (next) {
+            setDraft(value);
             setQuery("");
             setPage(1);
             setOptions([]);
@@ -186,7 +186,7 @@ export function ParentPicker({
               {mother ? "Животные из реестра хозяйства" : "Справочник быков"}
             </DialogDescription>
           </DialogHeader>
-          <Command shouldFilter={false}>
+          <Command shouldFilter={false} className="parent-picker-command">
             <CommandInput
               aria-label={mother ? "Поиск матери" : "Поиск отца"}
               placeholder={
@@ -213,8 +213,9 @@ export function ParentPicker({
                     <CommandItem
                       key={option.id}
                       value={option.id}
-                      onSelect={() => choose(option)}
+                      onSelect={() => setDraft(option)}
                       className="parent-picker-option"
+                      data-chosen={option.id === draft?.id}
                     >
                       <span className="parent-picker-option-text">
                         <strong>{option.label}</strong>
@@ -226,7 +227,7 @@ export function ParentPicker({
                           </small>
                         )}
                       </span>
-                      {option.id === value?.id && (
+                      {option.id === draft?.id && (
                         <Check size={17} aria-label="Выбрано" />
                       )}
                     </CommandItem>
@@ -261,34 +262,64 @@ export function ParentPicker({
                       : "Справочник быков пуст."}
                 </p>
               )}
+              {mother && !error && (
+                <div className="parent-picker-pagination">
+                  <span className="small muted" aria-live="polite">
+                    Показано {num(options.length)} из {num(total)}
+                  </span>
+                  {page < pages && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={loading}
+                      onClick={() => setPage((n) => n + 1)}
+                    >
+                      Показать ещё
+                    </Button>
+                  )}
+                </div>
+              )}
             </CommandList>
           </Command>
-          <div className="parent-picker-footer">
-            {mother && !error && (
-              <span className="small muted" aria-live="polite">
-                Показано {num(options.length)} из {num(total)}
-              </span>
-            )}
-            {mother && !error && page < pages && (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={loading}
-                onClick={() => setPage((n) => n + 1)}
-              >
-                Показать ещё
-              </Button>
-            )}
-            {value && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => choose(null)}
-              >
-                Убрать связь
-              </Button>
+          <div
+            className="parent-picker-selection"
+            role="status"
+            aria-live="polite"
+          >
+            {draft ? (
+              <>
+                <Check size={16} aria-hidden="true" />
+                <span>
+                  Выбрано: <strong>{draft.label}</strong>
+                  {draft.detail && ` · ${draft.detail}`}
+                </span>
+              </>
+            ) : value ? (
+              "Связь будет удалена после сохранения."
+            ) : (
+              "Связь не выбрана."
             )}
           </div>
+          <DialogFooter className="parent-picker-footer">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!draft}
+              onClick={() => setDraft(null)}
+            >
+              Убрать связь
+            </Button>
+            <Button
+              type="button"
+              variant={changed ? "default" : "outline"}
+              onClick={() => {
+                if (changed) onChange(draft);
+                setOpen(false);
+              }}
+            >
+              {changed ? "Сохранить" : "Отменить"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
