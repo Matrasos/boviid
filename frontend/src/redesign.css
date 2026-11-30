@@ -1424,6 +1424,48 @@ textarea {
   border-radius: 18px;
 }
 
+.import-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.import-metric {
+  min-width: 0;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--subtle);
+  box-shadow: none;
+}
+.import-metric > span {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.import-metric > strong {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.75px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .import-counts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .import-metric {
+    padding: 16px;
+  }
+  .import-metric > strong {
+    font-size: 28px;
+  }
+}
+
 /* The registry keeps its dense table and offers readable passport tiles. */
 .registry-toolbar {
   display: flex;

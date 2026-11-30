@@ -2202,16 +2202,18 @@ function Imports() {
                 <Badge tone="green">Импорт завершён</Badge>
               </div>
               <div className="import-counts">
-                <span>
-                  Карточек <strong>{num(b.report.animals)}</strong>
-                </span>
-                <span>
-                  Связанных событий{" "}
+                <Card className="import-metric">
+                  <span>Карточек</span>
+                  <strong>{num(b.report.animals)}</strong>
+                </Card>
+                <Card className="import-metric">
+                  <span>Связанных событий</span>
                   <strong>{num(b.report.linked_events)}</strong>
-                </span>
-                <span>
-                  Без связи <strong>{num(b.report.unlinked_events)}</strong>
-                </span>
+                </Card>
+                <Card className="import-metric">
+                  <span>Без связи</span>
+                  <strong>{num(b.report.unlinked_events)}</strong>
+                </Card>
               </div>
               <dl>
                 {Object.entries(b.report.sheets).map(([s, c]) => (
