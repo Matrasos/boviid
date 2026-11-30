@@ -19,7 +19,12 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { Window, TextField, ErrorMessage, can } from "@/components/workflow-ui";
+import {
+  Window,
+  TextareaField,
+  ErrorMessage,
+  can,
+} from "@/components/workflow-ui";
 
 export const animalLabel = (a: Animal) => a.inj || `Инв. № ${a.inventory}`;
 export function AnimalPicker({
@@ -159,7 +164,7 @@ export function ReportIssue({
             )}
           </>
         )}
-        <TextField
+        <TextareaField
           name="problem-note"
           label="Что обнаружили и что нужно уточнить"
           value={note}
@@ -436,7 +441,7 @@ export function ReviewIssue({
         <div className="issue-comments">
           {i.evidence.comments.map((x: any, n) => (
             <blockquote key={n}>
-              <p>{x.text}</p>
+              <p className="whitespace-pre-wrap">{x.text}</p>
               <small>
                 {x.username} · {new Date(x.date).toLocaleString("ru-RU")}
               </small>
@@ -446,7 +451,7 @@ export function ReviewIssue({
       )}
       {(chief || can(user, "issues.flag")) && (
         <>
-          <TextField
+          <TextareaField
             name="review-note"
             label={
               chief

@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { api, post, useData, message, day } from "./api";
 import type { Event as HerdEvent, Merge } from "./types";
-import { Window, TextField, ErrorMessage } from "@/components/workflow-ui";
+import {
+  Window,
+  TextField,
+  TextareaField,
+  ErrorMessage,
+} from "@/components/workflow-ui";
 import { Button } from "@/components/ui/button";
 import { AppSelect, AppSelectOption } from "@/components/app-select";
 import { AuditDetails } from "./workflow";
@@ -201,7 +206,7 @@ export function ChangeEventStatus({
         </p>
       )}
       <form onSubmit={save}>
-        <TextField
+        <TextareaField
           name="event-status-reason"
           label="Причина"
           value={reason}
@@ -327,7 +332,7 @@ export function UndoMergeDialog({
         остановится. Текущая история не будет перезаписана.
       </p>
       <form onSubmit={save}>
-        <TextField
+        <TextareaField
           name="merge-undo-reason"
           label="Основание отмены объединения"
           value={reason}

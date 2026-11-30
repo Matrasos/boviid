@@ -1,6 +1,6 @@
 import { Pager } from "@/components/pager";
 import { PageHeader } from "@/components/page-header";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   CalendarDays,
   Plus,
@@ -8,6 +8,11 @@ import {
   CheckCircle2,
   Clock3,
   Search,
+  Tag,
+  Layers,
+  FileSpreadsheet,
+  ClipboardList,
+  ShieldAlert,
 } from "lucide-react";
 import { api, post, useData, message, day, today } from "./api";
 import type { User, Page, Event as HerdEvent } from "./types";
@@ -24,7 +29,13 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Window, TextField, ErrorMessage, can } from "@/components/workflow-ui";
+import {
+  Window,
+  TextField,
+  TextareaField,
+  ErrorMessage,
+  can,
+} from "@/components/workflow-ui";
 import { AnimalSelect, type AnimalSelection } from "@/components/animal-select";
 import { FieldLabel } from "@/components/field-label";
 import "./operations.css";
@@ -140,6 +151,7 @@ export function TaskForm({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const directory = useData<Directory>("/tasks/directory/");
+  const titleInput = useRef<HTMLInputElement>(null);
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!animal) {
@@ -180,6 +192,12 @@ export function TaskForm({
       title={task ? "Изменить задачу" : "Новая задача"}
       description="Поручение сотруднику по конкретному животному: что сделать и к какому сроку."
       onClose={onClose}
+      onOpenAutoFocus={(event) => {
+        if (task || signal) {
+          event.preventDefault();
+          titleInput.current?.focus();
+        }
+      }}
     >
       <form className="task-form" onSubmit={save}>
         <AnimalSelect
@@ -188,6 +206,7 @@ export function TaskForm({
           readOnly={!!task || !!signal}
         />
         <TextField
+          ref={titleInput}
           name="task-title"
           label="Что нужно сделать"
           value={title}
@@ -261,7 +280,7 @@ export function TaskForm({
             </AppSelect>
           </div>
         </div>
-        <TextField
+        <TextareaField
           name="task-description"
           label="Подробности и основание"
           value={description}
@@ -269,7 +288,7 @@ export function TaskForm({
           maxLength={4000}
         />
         {task && (
-          <TextField
+          <TextareaField
             name="task-edit-reason"
             label="Причина изменения задачи"
             value={reason}
@@ -379,7 +398,7 @@ function TaskAction({
             осмотр, прививку или отёл.
           </p>
         )}
-        <TextField
+        <TextareaField
           name="task-result"
           label="Результат или основание"
           value={reason}
@@ -569,9 +588,11 @@ function TaskList({
                 <CalendarDays size={15} />
                 {day(t.due_date)} · {t.assignee} · поставил {t.created_by}
               </p>
-              {t.description && <p>{t.description}</p>}
+              {t.description && (
+                <p className="whitespace-pre-wrap">{t.description}</p>
+              )}
               {t.outcome && (
-                <p>
+                <p className="whitespace-pre-wrap">
                   <b>Результат:</b> {t.outcome}
                   {t.completed_by && ` · ${t.completed_by}`}
                 </p>
@@ -740,47 +761,71 @@ function ControlList({ section, user }: { section: string; user: User }) {
         <p role="status">Сверяем записи…</p>
       ) : data?.results.length ? (
         data.results.map((s) => (
-          <article className="work-task" key={s.key}>
-            <div className="operations-heading">
-              <div>
-                <a href={"#animals/" + s.animal_id} className="text-btn">
-                  {s.animal_label} · {s.group || "Группа не указана"}
-                </a>
-                <h3>{s.title}</h3>
-              </div>
-              <Badge variant="secondary">{day(s.due_date)}</Badge>
+          <article className="work-task control-signal" key={s.key}>
+            <div className="control-signal-heading">
+              <h3>{s.title}</h3>
+              <span className="control-signal-due">
+                <CalendarDays size={16} aria-hidden="true" />
+                <span>Срок</span>
+                <time dateTime={s.due_date}>{day(s.due_date)}</time>
+              </span>
             </div>
-            <p>{s.why}</p>
+            <div className="control-signal-meta">
+              <a href={"#animals/" + s.animal_id} className="text-btn">
+                <Tag size={16} aria-hidden="true" />
+                {s.animal_label === s.inventory ? "Инв. № " : "Бирка "}
+                {s.animal_label}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+              <span>
+                <Layers size={16} aria-hidden="true" />
+                {s.group || "Группа не указана"}
+              </span>
+            </div>
+            <p className="control-signal-description">{s.why}</p>
             {s.needs_review && (
-              <p className="small muted">
-                В паспорте есть спорные сведения — проверьте их перед
-                назначением.
+              <p className="control-signal-review">
+                <ShieldAlert size={16} aria-hidden="true" />В паспорте есть
+                спорные сведения — проверьте их перед назначением.
               </p>
             )}
-            <p className="small muted">
-              {s.source_date
-                ? `Основание: запись ${day(s.source_date)}`
-                : "Основание: текущая группа паспорта"}
-              {s.source_sheet && ` · ${s.source_sheet}, строка ${s.source_row}`}
-            </p>
-            {s.task ? (
-              <a
-                className="text-btn"
-                href={`#operations?animal=${s.animal_id}`}
-              >
-                Задача №{s.task.id} · {statusNames[s.task.status]}
-              </a>
-            ) : (
-              can(user, "tasks.manage") && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSignal(s)}
-                >
-                  Назначить задачу
+            <div className="control-signal-footer">
+              <div className="control-signal-source">
+                {s.source_sheet ? (
+                  <FileSpreadsheet size={18} aria-hidden="true" />
+                ) : (
+                  <ClipboardList size={18} aria-hidden="true" />
+                )}
+                <div>
+                  <span>Основание</span>
+                  <p>
+                    {s.source_date
+                      ? `Запись от ${day(s.source_date)}`
+                      : "Текущая группа паспорта"}
+                  </p>
+                  {s.source_sheet && (
+                    <span>
+                      {s.source_sheet} · строка {s.source_row}
+                    </span>
+                  )}
+                </div>
+              </div>
+              {s.task ? (
+                <Button variant="outline" asChild>
+                  <a href={`#operations?animal=${s.animal_id}`}>
+                    Задача №{s.task.id} · {statusNames[s.task.status]}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
                 </Button>
-              )
-            )}
+              ) : (
+                can(user, "tasks.manage") && (
+                  <Button variant="outline" onClick={() => setSignal(s)}>
+                    <Plus size={16} aria-hidden="true" />
+                    Назначить задачу
+                  </Button>
+                )
+              )}
+            </div>
           </article>
         ))
       ) : (
@@ -922,7 +967,7 @@ function RulesForm({ data, onClose }: { data: RuleData; onClose: () => void }) {
             />
           ))}
         </div>
-        <TextField
+        <TextareaField
           name="rules-reason"
           label="Основание настройки"
           value={reason}

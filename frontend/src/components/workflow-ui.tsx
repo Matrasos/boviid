@@ -7,6 +7,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/date-picker";
 import { FieldLabel } from "@/components/field-label";
 import type { User } from "@/types";
@@ -18,12 +19,16 @@ export function Window({
   description,
   children,
   onClose,
+  onOpenAutoFocus,
   onCloseAutoFocus,
 }: {
   title: string;
   description: string;
   children: ReactNode;
   onClose: () => void;
+  onOpenAutoFocus?: React.ComponentProps<
+    typeof DialogContent
+  >["onOpenAutoFocus"];
   onCloseAutoFocus?: React.ComponentProps<
     typeof DialogContent
   >["onCloseAutoFocus"];
@@ -32,6 +37,7 @@ export function Window({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         className="workflow-dialog sm:max-w-3xl"
+        onOpenAutoFocus={onOpenAutoFocus}
         onCloseAutoFocus={onCloseAutoFocus}
       >
         <DialogHeader>
@@ -88,6 +94,33 @@ export function TextField({
           {...props}
         />
       )}
+    </div>
+  );
+}
+
+export function TextareaField({
+  label,
+  name,
+  value,
+  onChange,
+  ...props
+}: {
+  label: string;
+  name: string;
+  value: string;
+  onChange: (v: string) => void;
+} & Omit<React.ComponentProps<typeof Textarea>, "onChange">) {
+  return (
+    <div className="field">
+      <FieldLabel htmlFor={name} label={label} required={props.required} />
+      <Textarea
+        id={name}
+        name={name}
+        value={value}
+        rows={4}
+        onChange={(e) => onChange(e.target.value)}
+        {...props}
+      />
     </div>
   );
 }

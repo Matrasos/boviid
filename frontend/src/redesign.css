@@ -459,6 +459,19 @@ h2 {
 textarea {
   border-radius: 10px;
 }
+[data-slot="textarea"] {
+  min-height: 112px;
+  max-height: 320px;
+  min-width: 0;
+  padding: 10px 12px;
+  line-height: 1.6;
+  resize: vertical;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.form-grid > .field-multiline {
+  grid-column: 1 / -1;
+}
 .app-select {
   width: 100%;
   min-width: 0;
@@ -2159,6 +2172,112 @@ td {
 }
 .work-task h3 {
   font-size: 15px;
+}
+.control-signal {
+  display: grid;
+  gap: 16px;
+}
+.control-signal-heading,
+.control-signal-meta,
+.control-signal-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+.control-signal-heading {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.control-signal-heading h3 {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.control-signal-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 12px;
+}
+.control-signal-due > span,
+.control-signal-due > svg,
+.control-signal-meta > span {
+  color: var(--muted-foreground);
+}
+.control-signal-due time {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.control-signal-meta > a,
+.control-signal-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+.control-signal svg {
+  flex-shrink: 0;
+}
+.control-signal-description,
+.control-signal-review {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.control-signal-review {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--warning-text);
+  font-size: 12px;
+}
+.control-signal-review svg {
+  margin-top: 2px;
+}
+.control-signal-footer {
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.control-signal-source {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.control-signal-source > svg {
+  margin-top: 3px;
+  color: var(--muted-foreground);
+}
+.control-signal-source > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.control-signal-source p {
+  margin: 0;
+}
+.control-signal-source span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.control-signal-footer > [data-slot="button"] {
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .control-signal-footer > [data-slot="button"] {
+    width: 100%;
+    white-space: normal;
+    height: auto;
+    min-height: 40px;
+  }
 }
 .role-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));

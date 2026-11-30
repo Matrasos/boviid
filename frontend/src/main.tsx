@@ -53,6 +53,7 @@ import { Button as UiButton } from "@/components/ui/button";
 import { Badge as UiBadge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/date-picker";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -306,7 +307,7 @@ function Field({
 }) {
   const id = useId();
   return (
-    <div className="field">
+    <div className={cn("field", type === "textarea" && "field-multiline")}>
       <FieldLabel htmlFor={id} label={label} required={required} hint={hint} />
       {options ? (
         <AppSelect
@@ -323,6 +324,16 @@ function Field({
             </AppSelectOption>
           ))}
         </AppSelect>
+      ) : type === "textarea" ? (
+        <Textarea
+          id={id}
+          name={name}
+          value={value}
+          rows={4}
+          maxLength={2000}
+          required={required}
+          onChange={(e) => onChange(e.target.value)}
+        />
       ) : type === "date" || type === "datetime-local" ? (
         <DatePicker
           id={id}
@@ -968,6 +979,7 @@ function AnimalForm({
           <Field
             name="reason"
             label="Причина исправления"
+            type="textarea"
             required
             value={v.reason}
             onChange={(x) => setV({ ...v, reason: x })}
@@ -1393,11 +1405,11 @@ const formFields: Record<string, [string, string, boolean][]> = {
   ],
   calving: [
     ["lactation", "number", true],
-    ["course", "text", false],
+    ["course", "textarea", false],
     ["calf_sex", "text", true],
     ["weight", "number", false],
     ["calf_inventory", "text", false],
-    ["note", "text", false],
+    ["note", "textarea", false],
   ],
   milk: [
     ["milk_kg", "number", true],
@@ -1407,7 +1419,7 @@ const formFields: Record<string, [string, string, boolean][]> = {
     ["dim", "number", false],
   ],
   treatment: [
-    ["diagnosis", "text", true],
+    ["diagnosis", "textarea", true],
     ["drug", "text", true],
     ["dose", "text", true],
     ["route", "text", false],
@@ -1419,16 +1431,16 @@ const formFields: Record<string, [string, string, boolean][]> = {
     ["procedure", "text", true],
     ["drug", "text", false],
     ["series", "text", false],
-    ["result", "text", false],
+    ["result", "textarea", false],
   ],
   movement: [
     ["from_group", "text", false],
     ["to_group", "text", true],
-    ["reason", "text", false],
+    ["reason", "textarea", false],
   ],
   departure: [
     ["departure_type", "text", true],
-    ["reason", "text", true],
+    ["reason", "textarea", true],
     ["weight", "number", false],
     ["act", "text", false],
   ],
@@ -1597,6 +1609,7 @@ function EventForm({
             <Field
               name="event-edit-reason"
               label="Причина исправления"
+              type="textarea"
               required
               value={reason}
               onChange={setReason}
@@ -2465,6 +2478,7 @@ function HoldForm({
       <Field
         name="note"
         label="Основание ветеринарного допуска"
+        type="textarea"
         value={note}
         onChange={setNote}
       />

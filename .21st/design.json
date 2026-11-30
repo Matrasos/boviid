@@ -59,7 +59,8 @@
       "Popover",
       "Calendar",
       "Pagination",
-      "Sonner"
+      "Sonner",
+      "Textarea"
     ],
     "preferredPrimitives": ["shadcn/ui"],
     "patterns": []
