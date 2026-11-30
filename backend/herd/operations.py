@@ -9,7 +9,7 @@ from rest_framework.exceptions import ValidationError, NotFound, PermissionDenie
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import WorkTask, FarmRules, Event, Audit
-from .access import require, permissions
+from .access import require, permissions, employee_identity
 from .domain import text, parse_date
 from .identity import identity_lock
 from .insights import build_insights, rules, DEFAULT_RULES, RULE_LABELS, RULE_BOUNDS
@@ -33,6 +33,10 @@ EVENT_KINDS = {
 }
 
 
+def employee_label(user):
+    return user.get_full_name().strip() or f"ФИО не указано · {user.username}"
+
+
 def task_json(t):
     return {
         "id": t.pk,
@@ -44,7 +48,7 @@ def task_json(t):
         "priority": t.priority,
         "status": t.status,
         "assignee_id": t.assignee_id,
-        "assignee": (t.assignee.first_name or t.assignee.username)
+        "assignee": employee_label(t.assignee)
         if t.assignee
         else "Не назначен",
         "description": t.description,
@@ -58,8 +62,8 @@ def task_json(t):
             t.completion_event_id and t.completion_event.voided_at
         ),
         "version": t.version,
-        "created_by": t.created_by.username,
-        "completed_by": t.completed_by.username if t.completed_by else None,
+        "created_by": employee_label(t.created_by),
+        "completed_by": employee_label(t.completed_by) if t.completed_by else None,
         "completed_at": t.completed_at.isoformat() if t.completed_at else None,
         "overdue": t.status in ("open", "progress")
         and t.due_date < timezone.localdate(),
@@ -119,8 +123,10 @@ class TaskDirectory(APIView):
         people = []
         if "tasks.manage" in permissions(request.user):
             people = [
-                {"id": u.pk, "name": u.first_name or u.username}
-                for u in User.objects.filter(is_active=True).order_by("username")
+                {**employee_identity(u), "name": employee_label(u)}
+                for u in User.objects.filter(is_active=True).order_by(
+                    "first_name", "last_name", "username"
+                )
                 if {"tasks.complete", "tasks.manage"} & permissions(u)
             ]
         return Response({"people": people, "categories": CATEGORIES})
@@ -157,6 +163,8 @@ class Tasks(APIView):
                 | Q(animal__inj__icontains=q)
                 | Q(animal__inventory__icontains=q)
                 | Q(assignee__username__icontains=q)
+                | Q(assignee__first_name__icontains=q)
+                | Q(assignee__last_name__icontains=q)
             )
         result = page(qs, request, task_json)
         result["totals"] = {

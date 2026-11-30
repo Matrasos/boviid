@@ -120,20 +120,26 @@ def require(user, key):
         )
 
 
-def user_json(user, staff=False):
+def employee_identity(user):
     r = "admin" if user.is_superuser else role(user)
     p = AccessProfile.objects.filter(user=user).select_related("custom_role").first()
     if not user.is_superuser and p and p.custom_role_id:
         r = f"custom:{p.custom_role_id}"
-    rights = permissions(user)
-    data = {
+    return {
         "id": user.id,
         "username": user.username,
-        "full_name": user.first_name,
+        "full_name": user.get_full_name().strip(),
         "role": r,
         "role_name": "Главный администратор"
         if r == "admin"
         else (p.custom_role.name if p and p.custom_role_id else ROLES[r]),
+    }
+
+
+def user_json(user, staff=False):
+    rights = permissions(user)
+    data = {
+        **employee_identity(user),
         "permissions": sorted(rights),
         "write_kinds": sorted(
             k for k in WRITE_KINDS["admin"] if f"events.{k}" in rights
@@ -175,16 +181,24 @@ def update_user(user, data, actor, creating=False):
             raise ValidationError(
                 "В хозяйстве должен остаться действующий главный администратор."
             )
-    overrides = data.get("overrides", {})
+    overrides = data.get(
+        "overrides", before["overrides"] if before and r == before["role"] else {}
+    )
     if not isinstance(overrides, dict) or any(
         k not in CATALOG or type(v) is not bool for k, v in overrides.items()
     ):
         raise ValidationError(
             "Некорректный набор прав. Подтверждение совпадений и управление сотрудниками доступны только главному администратору."
         )
-    user.first_name = text(data.get("full_name", user.first_name))
-    if len(user.first_name) > 150:
-        raise ValidationError("ФИО — не более 150 символов.")
+    if creating or "full_name" in data:
+        full_name = data.get("full_name")
+        if not isinstance(full_name, str) or not full_name.strip():
+            raise ValidationError("Укажите ФИО сотрудника.")
+        full_name = full_name.strip()
+        if len(full_name) > 150:
+            raise ValidationError("ФИО — не более 150 символов.")
+        user.first_name = full_name
+        user.last_name = ""
     password = data.get("password")
     if creating and not password:
         raise ValidationError("Задайте пароль сотрудника.")

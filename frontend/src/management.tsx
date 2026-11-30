@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/page-header";
 import { useState } from "react";
-import { UserPlus, ShieldCheck, Plus, Pencil } from "lucide-react";
+import { UserPlus, ShieldCheck, Plus, Pencil, ChevronDown } from "lucide-react";
 import { api, useData, message } from "./api";
 import type { User } from "./types";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Window, TextField, ErrorMessage } from "@/components/workflow-ui";
+import { FieldLabel } from "@/components/field-label";
 
 type StaffUser = User & {
   is_active: boolean;
@@ -219,14 +220,14 @@ export function StaffPage({ current }: { current: User }) {
                   <div>
                     <h2>Команда хозяйства</h2>
                     <p>
-                      Отключённый сотрудник не может войти и работать с данными.
+                      Учётные записи сотрудников: ФИО, роль и доступ к входу.
                     </p>
                   </div>
                 </div>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Сотрудник</TableHead>
+                      <TableHead>ФИО</TableHead>
                       <TableHead>Роль</TableHead>
                       <TableHead>Статус</TableHead>
                       <TableHead>Доступ</TableHead>
@@ -237,9 +238,9 @@ export function StaffPage({ current }: { current: User }) {
                     {data.users.map((u) => (
                       <TableRow key={u.id}>
                         <TableCell>
-                          <strong>{u.full_name || u.username}</strong>
+                          <strong>{u.full_name || "ФИО не указано"}</strong>
                           <div className="muted small">
-                            {u.username}
+                            Логин: {u.username}
                             {u.id === current.id && " · это вы"}
                           </div>
                         </TableCell>
@@ -263,10 +264,10 @@ export function StaffPage({ current }: { current: User }) {
                             variant="outline"
                             size="sm"
                             onClick={() => setEmployee(u)}
-                            aria-label={`Настроить доступ ${u.username}`}
+                            aria-label={`Изменить сотрудника ${u.full_name || u.username}`}
                           >
                             <Pencil size={14} />
-                            Настроить
+                            Изменить
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -281,8 +282,8 @@ export function StaffPage({ current }: { current: User }) {
                   <div>
                     <h2>Роли хозяйства</h2>
                     <p>
-                      Четыре роли из задания и главный администратор.
-                      Дополнительно можно создать свои.
+                      Роль — название и набор прав. Её можно назначить
+                      нескольким сотрудникам.
                     </p>
                   </div>
                 </div>
@@ -409,45 +410,26 @@ function StaffForm({
   }
   return (
     <Window
-      title={employee ? `Доступ · ${employee.username}` : "Новый сотрудник"}
-      description="Выберите роль и при необходимости уточните права только этого сотрудника."
+      title={employee ? "Изменить сотрудника" : "Новый сотрудник"}
+      description="Укажите ФИО, назначьте роль и настройте вход в приложение."
       onClose={onClose}
     >
-      <form onSubmit={save}>
+      <form className="staff-form" onSubmit={save}>
         <div className="form-grid">
           <TextField
             name="staff-name"
-            label="Имя сотрудника"
+            label="ФИО"
             value={name}
             onChange={setName}
             maxLength={150}
-          />
-          <TextField
-            name="staff-login"
-            label="Логин"
-            value={username}
-            onChange={setUsername}
             required
-            disabled={!!employee}
           />
-          <TextField
-            name="staff-password"
-            label={
-              employee
-                ? "Новый пароль (если нужно сменить)"
-                : "Пароль (от 10 символов)"
-            }
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={setPassword}
-            minLength={10}
-            required={!employee}
-          />
-          <label className="field">
-            Роль
+          <div className="field">
+            <FieldLabel htmlFor="staff-role" label="Роль" required />
             <AppSelect
+              id="staff-role"
               aria-label="Роль сотрудника"
+              required
               value={role}
               onValueChange={(value) => {
                 setRole(value);
@@ -460,39 +442,83 @@ function StaffForm({
                 </AppSelectOption>
               ))}
             </AppSelect>
+          </div>
+        </div>
+        <section
+          className="staff-login-section"
+          aria-labelledby="staff-login-heading"
+        >
+          <h3 id="staff-login-heading">Вход в систему</h3>
+          <div className="form-grid">
+            <TextField
+              name="staff-login"
+              label="Логин"
+              value={username}
+              onChange={setUsername}
+              required
+              disabled={!!employee}
+            />
+            <TextField
+              name="staff-password"
+              label={
+                employee
+                  ? "Новый пароль (если нужно сменить)"
+                  : "Пароль (от 10 символов)"
+              }
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={setPassword}
+              minLength={10}
+              required={!employee}
+            />
+          </div>
+          <label className="checkline">
+            <Checkbox
+              checked={active}
+              onCheckedChange={(v) => setActive(v === true)}
+            />
+            Сотрудник может входить в приложение
           </label>
-        </div>
-        <label className="checkline">
-          <Checkbox
-            checked={active}
-            onCheckedChange={(v) => setActive(v === true)}
-          />
-          Сотрудник может входить в приложение
-        </label>
-        <div className="section-head">
-          <h3>Доступ к разделам и действиям</h3>
-          {role !== "admin" && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setOverrides({})}
-            >
-              Вернуть права роли
-            </Button>
-          )}
-        </div>
-        {role === "admin" && (
-          <p className="notice">
-            Главный администратор всегда имеет полный доступ, подтверждает
-            объединение карточек и управляет сотрудниками.
+        </section>
+        <details className="staff-rights-details">
+          <summary>
+            <span>
+              Индивидуальные права
+              {Object.keys(overrides).length > 0 &&
+                ` · исключения: ${Object.keys(overrides).length}`}
+            </span>
+            <ChevronDown size={16} />
+          </summary>
+          <p className="muted small">
+            По умолчанию сотрудник получает права своей роли. Здесь можно
+            настроить исключения только для него.
           </p>
-        )}
-        <RightsMatrix
-          rights={rights}
-          setRights={changeRights}
-          catalog={data.catalog}
-          locked={role === "admin"}
-        />
+          <div className="section-head">
+            <h3>Доступ к разделам и действиям</h3>
+            {role !== "admin" && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setOverrides({})}
+              >
+                Вернуть права роли
+              </Button>
+            )}
+          </div>
+          {role === "admin" && (
+            <p className="notice">
+              Главный администратор всегда имеет полный доступ, подтверждает
+              объединение карточек и управляет сотрудниками.
+            </p>
+          )}
+          <RightsMatrix
+            rights={rights}
+            setRights={changeRights}
+            catalog={data.catalog}
+            locked={role === "admin"}
+          />
+        </details>
         <ErrorMessage text={error} />
         <div className="modal-actions">
           <Button variant="outline" type="button" onClick={onClose}>

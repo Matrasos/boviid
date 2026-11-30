@@ -71,7 +71,13 @@ type Signal = {
   task: { id: number; status: string } | null;
 };
 type Directory = {
-  people: { id: number; name: string }[];
+  people: {
+    id: number;
+    name: string;
+    full_name: string;
+    username: string;
+    role_name: string;
+  }[];
   categories: Record<string, string>;
 };
 const statusNames: Record<string, string> = {
@@ -238,8 +244,17 @@ export function TaskForm({
             >
               <AppSelectOption value="">Пока не назначен</AppSelectOption>
               {directory.data?.people.map((p) => (
-                <AppSelectOption key={p.id} value={p.id}>
-                  {p.name}
+                <AppSelectOption key={p.id} value={p.id} textValue={p.name}>
+                  <span
+                    className="employee-choice"
+                    title={`${p.name} — ${p.role_name}`}
+                  >
+                    <span>{p.name}</span>
+                    <span className="employee-choice-role">
+                      {p.role_name}
+                      {p.full_name && ` · Логин: ${p.username}`}
+                    </span>
+                  </span>
                 </AppSelectOption>
               ))}
             </AppSelect>

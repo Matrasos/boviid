@@ -278,6 +278,71 @@ h2 {
   font-weight: 500;
   color: var(--foreground);
 }
+.employee-choice {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.employee-choice-role {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+[data-slot="select-trigger"] .employee-choice-role {
+  display: none;
+}
+[data-slot="select-trigger"] .employee-choice > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="select-trigger"]:has(.employee-choice) [data-slot="select-value"] {
+  min-width: 0;
+}
+.staff-form {
+  display: grid;
+  gap: 24px;
+}
+.staff-form .form-grid {
+  gap: 20px 18px;
+}
+.staff-form .field,
+.staff-form .modal-actions,
+.staff-login-section .checkline {
+  margin: 0;
+}
+.staff-login-section {
+  display: grid;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.staff-login-section h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.staff-rights-details {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.staff-rights-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+}
+.staff-rights-details > summary::-webkit-details-marker {
+  display: none;
+}
+.staff-rights-details[open] > summary svg {
+  transform: rotate(180deg);
+}
 .task-form {
   display: grid;
   gap: 20px;
