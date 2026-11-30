@@ -25,3 +25,5 @@ Reference patterns inspected:
 No paid kit assets or invented farm metrics are included. 21st search still requires authentication; local `21st review` is available. Charts use actual stored observations; preserve the distinction between linked records and verified identity, and between test-day milk and lactation totals. Depth is restrained and does not move readable content. Respect reduced motion and maintain keyboard focus.
 
 Sidebar layout: no «Моё хозяйство» card or explanatory identity-review tip. Keep theme selection and employee profile at the bottom while the navigation scrolls independently on short screens. Theme selection reuses Radix ToggleGroup and shadcn Button with keyboard navigation and persistent preference.
+
+Sidebar refinement: keep the theme selector and employee profile together below one full-width separator. The brand shows only «Стадо», without the «Управление стадом» subtitle.

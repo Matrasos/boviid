@@ -108,6 +108,7 @@ textarea {
   top: 12px;
 }
 .sidebar {
+  --sidebar-gutter: 16px;
   padding: 28px 16px 0;
   background: var(--sidebar-surface);
   border-right: 1px solid var(--border);
@@ -127,14 +128,6 @@ textarea {
   flex-shrink: 0;
   border-radius: 0;
   box-shadow: none;
-}
-.brand-caption {
-  display: block;
-  margin-top: 1px;
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--muted-foreground);
-  letter-spacing: 0;
 }
 .sidebar nav,
 .mobile-sidebar nav {
@@ -194,13 +187,15 @@ textarea {
   background: var(--primary);
 }
 .sidebar-bottom {
-  padding-top: 20px;
+  margin-inline: calc(-1 * var(--sidebar-gutter));
+  padding: 16px var(--sidebar-gutter) 0;
+  border-top: 1px solid var(--border);
 }
 .theme-tabs {
   display: flex;
   gap: 4px;
   padding: 4px;
-  margin-bottom: 16px;
+  margin-bottom: 0;
   border: 1px solid var(--border);
   border-radius: 11px;
   background: var(--secondary);
@@ -234,8 +229,9 @@ textarea {
   display: none;
 }
 .user {
-  margin: 0 -16px;
-  padding: 18px 16px;
+  margin: 0 calc(-1 * var(--sidebar-gutter));
+  padding: 18px var(--sidebar-gutter);
+  border-top: 0;
   gap: 9px;
 }
 .user > div {
@@ -334,6 +330,7 @@ textarea {
   --sidebar-width: 80px;
 }
 .sidebar-compact .desktop-sidebar {
+  --sidebar-gutter: 12px;
   padding-inline: 12px;
 }
 .sidebar-compact .desktop-sidebar .nav-label,
@@ -354,6 +351,7 @@ textarea {
   padding-inline: 12px;
 }
 .mobile-sidebar {
+  --sidebar-gutter: 18px;
   padding: 28px 18px 0;
   width: 280px;
   max-width: calc(100vw - 40px);
