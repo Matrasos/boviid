@@ -46,12 +46,10 @@ import type {
 import { Button as UiButton } from "@/components/ui/button";
 import { Badge as UiBadge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/date-picker";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { AppSelect, AppSelectOption } from "@/components/app-select";
 import {
   Table,
   TableHeader,
@@ -343,20 +341,30 @@ function Field({
         {required && " *"}
       </Label>
       {options ? (
-        <NativeSelect
+        <AppSelect
           id={id}
           name={name}
           value={value}
           required={required}
-          onChange={(e) => onChange(e.target.value)}
+          onValueChange={(value) => onChange(value)}
         >
-          <NativeSelectOption value="">Выберите…</NativeSelectOption>
+          <AppSelectOption value="">Выберите…</AppSelectOption>
           {options.map((o) => (
-            <NativeSelectOption key={o.value} value={o.value}>
+            <AppSelectOption key={o.value} value={o.value}>
               {o.label}
-            </NativeSelectOption>
+            </AppSelectOption>
           ))}
-        </NativeSelect>
+        </AppSelect>
+      ) : type === "date" || type === "datetime-local" ? (
+        <DatePicker
+          id={id}
+          name={name}
+          aria-label={label}
+          value={value}
+          onValueChange={onChange}
+          withTime={type === "datetime-local"}
+          required={required}
+        />
       ) : (
         <Input
           id={id}
@@ -718,32 +726,36 @@ function Animals({ user }: { user: User }) {
               onChange={(e) => setQ(e.target.value)}
             />
           </label>
-          <NativeSelect
+          <AppSelect
             aria-label="Статус"
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
+            onValueChange={(value) => {
+              setStatus(value);
               setN(1);
             }}
           >
-            <NativeSelectOption value="">Все статусы</NativeSelectOption>
+            <AppSelectOption value="">Все статусы</AppSelectOption>
             {refs?.statuses.map((x: string) => (
-              <NativeSelectOption key={x}>{x}</NativeSelectOption>
+              <AppSelectOption key={x} value={x}>
+                {x}
+              </AppSelectOption>
             ))}
-          </NativeSelect>
-          <NativeSelect
+          </AppSelect>
+          <AppSelect
             aria-label="Группа"
             value={group}
-            onChange={(e) => {
-              setGroup(e.target.value);
+            onValueChange={(value) => {
+              setGroup(value);
               setN(1);
             }}
           >
-            <NativeSelectOption value="">Все группы</NativeSelectOption>
+            <AppSelectOption value="">Все группы</AppSelectOption>
             {refs?.groups.map((x: string) => (
-              <NativeSelectOption key={x}>{x}</NativeSelectOption>
+              <AppSelectOption key={x} value={x}>
+                {x}
+              </AppSelectOption>
             ))}
-          </NativeSelect>
+          </AppSelect>
           <div className="check">
             <Checkbox
               id="review-filter"
@@ -1444,18 +1456,18 @@ function MilkChart({ data }: { data: Passport }) {
           <h2>Контрольные дойки</h2>
           <p>Измеренный суточный удой, кг</p>
         </div>
-        <NativeSelect
+        <AppSelect
           aria-label="Лактация"
           value={selected}
-          onChange={(e) => setSelected(e.target.value)}
+          onValueChange={(value) => setSelected(value)}
         >
-          <NativeSelectOption value="all">Вся история</NativeSelectOption>
+          <AppSelectOption value="all">Вся история</AppSelectOption>
           {calvings.map((c, i) => (
-            <NativeSelectOption key={i} value={i}>
+            <AppSelectOption key={i} value={i}>
               Лактация {fmt(c.lactation)} · с {day(c.date)}
-            </NativeSelectOption>
+            </AppSelectOption>
           ))}
-        </NativeSelect>
+        </AppSelect>
       </div>
       {records.length !== points.length && (
         <p className="notice">
@@ -1885,33 +1897,33 @@ function Issues({
       </div>
       <section className="panel no-pad">
         <div className="filters">
-          <NativeSelect
+          <AppSelect
             aria-label="Категория проблемы"
             value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
+            onValueChange={(value) => {
+              setCategory(value);
               setN(1);
             }}
           >
-            <NativeSelectOption value="">Все категории</NativeSelectOption>
+            <AppSelectOption value="">Все категории</AppSelectOption>
             {Object.entries(categories).map(([k, v]) => (
-              <NativeSelectOption key={k} value={k}>
+              <AppSelectOption key={k} value={k}>
                 {v}
-              </NativeSelectOption>
+              </AppSelectOption>
             ))}
-          </NativeSelect>
-          <NativeSelect
+          </AppSelect>
+          <AppSelect
             aria-label="Статус проверки"
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
+            onValueChange={(value) => {
+              setStatus(value);
               setN(1);
             }}
           >
-            <NativeSelectOption value="open">Открытые</NativeSelectOption>
-            <NativeSelectOption value="resolved">Решены</NativeSelectOption>
-            <NativeSelectOption value="deferred">Отложены</NativeSelectOption>
-          </NativeSelect>
+            <AppSelectOption value="open">Открытые</AppSelectOption>
+            <AppSelectOption value="resolved">Решены</AppSelectOption>
+            <AppSelectOption value="deferred">Отложены</AppSelectOption>
+          </AppSelect>
         </div>
         <ErrorBox text={error} />
         {loading ? (
@@ -2303,36 +2315,34 @@ function AuditLog() {
               setN(1);
             }}
           />
-          <NativeSelect
+          <AppSelect
             aria-label="Действие"
             value={action}
-            onChange={(e) => {
-              setAction(e.target.value);
+            onValueChange={(value) => {
+              setAction(value);
               setN(1);
             }}
           >
-            <NativeSelectOption value="">Все действия</NativeSelectOption>
+            <AppSelectOption value="">Все действия</AppSelectOption>
             {Object.entries(actionLabels).map(([k, v]) => (
-              <NativeSelectOption key={k} value={k}>
+              <AppSelectOption key={k} value={k}>
                 {v}
-              </NativeSelectOption>
+              </AppSelectOption>
             ))}
-          </NativeSelect>
-          <Input
-            type="date"
+          </AppSelect>
+          <DatePicker
             aria-label="С даты"
             value={from}
-            onChange={(e) => {
-              setFrom(e.target.value);
+            onValueChange={(value) => {
+              setFrom(value);
               setN(1);
             }}
           />
-          <Input
-            type="date"
+          <DatePicker
             aria-label="По дату"
             value={to}
-            onChange={(e) => {
-              setTo(e.target.value);
+            onValueChange={(value) => {
+              setTo(value);
               setN(1);
             }}
           />

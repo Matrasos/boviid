@@ -10,10 +10,7 @@ import type { Animal, Issue, Page, User } from "./types";
 import { useData, post, message, day, fmt } from "./api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { AppSelect, AppSelectOption } from "@/components/app-select";
 import {
   Table,
   TableHeader,
@@ -135,18 +132,18 @@ export function ReportIssue({
       <form onSubmit={save}>
         <label className="field">
           Что нужно проверить
-          <NativeSelect
+          <AppSelect
             aria-label="Вид проблемы"
             value={duplicate ? "duplicate" : "data"}
-            onChange={(e) => setDuplicate(e.target.value === "duplicate")}
+            onValueChange={(value) => setDuplicate(value === "duplicate")}
           >
-            <NativeSelectOption value="data">
+            <AppSelectOption value="data">
               Неполные или неверные данные
-            </NativeSelectOption>
-            <NativeSelectOption value="duplicate">
+            </AppSelectOption>
+            <AppSelectOption value="duplicate">
               Возможно, есть вторая карточка этой коровы
-            </NativeSelectOption>
-          </NativeSelect>
+            </AppSelectOption>
+          </AppSelect>
         </label>
         {duplicate && (
           <>
@@ -358,39 +355,39 @@ export function ReviewIssue({
           <div className="form-grid">
             <label className="field">
               Основная карточка
-              <NativeSelect
+              <AppSelect
                 aria-label="Основная карточка"
                 value={targetId}
-                onChange={(e) => {
-                  setTargetId(e.target.value);
+                onValueChange={(value) => {
+                  setTargetId(value);
                   setFields({});
                   setConfirm(false);
                 }}
               >
                 {i.candidates.map((a) => (
-                  <NativeSelectOption key={a.id} value={a.id}>
+                  <AppSelectOption key={a.id} value={a.id}>
                     {animalLabel(a)} · инв. {a.inventory}
-                  </NativeSelectOption>
+                  </AppSelectOption>
                 ))}
-              </NativeSelect>
+              </AppSelect>
             </label>
             <label className="field">
               Присоединяемая карточка
-              <NativeSelect
+              <AppSelect
                 aria-label="Присоединяемая карточка"
                 value={sourceId}
-                onChange={(e) => {
-                  setSourceId(e.target.value);
+                onValueChange={(value) => {
+                  setSourceId(value);
                   setFields({});
                   setConfirm(false);
                 }}
               >
                 {i.candidates.map((a) => (
-                  <NativeSelectOption key={a.id} value={a.id}>
+                  <AppSelectOption key={a.id} value={a.id}>
                     {animalLabel(a)} · инв. {a.inventory}
-                  </NativeSelectOption>
+                  </AppSelectOption>
                 ))}
-              </NativeSelect>
+              </AppSelect>
             </label>
           </div>
           {target.id === source.id ? (
@@ -408,24 +405,24 @@ export function ReviewIssue({
                   <TableRow key={k}>
                     <TableCell>{mergeLabels[k]}</TableCell>
                     <TableCell>
-                      <NativeSelect
+                      <AppSelect
                         aria-label={`Итог: ${mergeLabels[k]}`}
                         value={fields[k] || ""}
-                        onChange={(e) => {
-                          setFields({ ...fields, [k]: e.target.value });
+                        onValueChange={(value) => {
+                          setFields({ ...fields, [k]: value });
                           setConfirm(false);
                         }}
                       >
-                        <NativeSelectOption value="">
+                        <AppSelectOption value="">
                           Выберите значение
-                        </NativeSelectOption>
-                        <NativeSelectOption value="target">
+                        </AppSelectOption>
+                        <AppSelectOption value="target">
                           {fieldValue(target, k)} · основная
-                        </NativeSelectOption>
-                        <NativeSelectOption value="source">
+                        </AppSelectOption>
+                        <AppSelectOption value="source">
                           {fieldValue(source, k)} · присоединяемая
-                        </NativeSelectOption>
-                      </NativeSelect>
+                        </AppSelectOption>
+                      </AppSelect>
                     </TableCell>
                   </TableRow>
                 ))}

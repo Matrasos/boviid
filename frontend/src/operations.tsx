@@ -13,10 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { AppSelect, AppSelectOption } from "@/components/app-select";
 import {
   Table,
   TableHeader,
@@ -230,47 +227,45 @@ export function TaskForm({
             />
             <label className="field">
               Вид работы
-              <NativeSelect
+              <AppSelect
                 aria-label="Вид работы"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onValueChange={(value) => setCategory(value)}
               >
                 {Object.entries(
                   directory.data?.categories || { general: "Уточнение данных" },
                 ).map(([k, v]) => (
-                  <NativeSelectOption key={k} value={k}>
+                  <AppSelectOption key={k} value={k}>
                     {v}
-                  </NativeSelectOption>
+                  </AppSelectOption>
                 ))}
-              </NativeSelect>
+              </AppSelect>
             </label>
             <label className="field">
               Ответственный
-              <NativeSelect
+              <AppSelect
                 aria-label="Ответственный"
                 value={assignee}
-                onChange={(e) => setAssignee(e.target.value)}
+                onValueChange={(value) => setAssignee(value)}
               >
-                <NativeSelectOption value="">
-                  Пока не назначен
-                </NativeSelectOption>
+                <AppSelectOption value="">Пока не назначен</AppSelectOption>
                 {directory.data?.people.map((p) => (
-                  <NativeSelectOption key={p.id} value={p.id}>
+                  <AppSelectOption key={p.id} value={p.id}>
                     {p.name}
-                  </NativeSelectOption>
+                  </AppSelectOption>
                 ))}
-              </NativeSelect>
+              </AppSelect>
             </label>
             <label className="field">
               Приоритет
-              <NativeSelect
+              <AppSelect
                 aria-label="Приоритет"
                 value={priority}
-                onChange={(e) => setPriority(e.target.value)}
+                onValueChange={(value) => setPriority(value)}
               >
-                <NativeSelectOption value="normal">Обычный</NativeSelectOption>
-                <NativeSelectOption value="high">Высокий</NativeSelectOption>
-              </NativeSelect>
+                <AppSelectOption value="normal">Обычный</AppSelectOption>
+                <AppSelectOption value="high">Высокий</AppSelectOption>
+              </AppSelect>
             </label>
           </div>
           <TextField
@@ -323,21 +318,19 @@ function EventChoice({
     <>
       <label className="field">
         Связать с недавним событием (необязательно)
-        <NativeSelect
+        <AppSelect
           aria-label="Событие, подтверждающее выполнение"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onValueChange={(value) => onChange(value)}
         >
-          <NativeSelectOption value="">
-            Без связанного события
-          </NativeSelectOption>
+          <AppSelectOption value="">Без связанного события</AppSelectOption>
           {data?.results.map((e) => (
-            <NativeSelectOption key={e.id} value={e.id}>
+            <AppSelectOption key={e.id} value={e.id}>
               {day(e.date)} · {eventNames[e.kind]} ·{" "}
               {String(Object.values(e.payload)[0] || "")}
-            </NativeSelectOption>
+            </AppSelectOption>
           ))}
-        </NativeSelect>
+        </AppSelect>
       </label>
       <ErrorMessage text={error} />
     </>
@@ -507,11 +500,11 @@ function TaskList({
             setPage(1);
           }}
         />
-        <NativeSelect
+        <AppSelect
           aria-label="Статус задач"
           value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
+          onValueChange={(value) => {
+            setStatus(value);
             setPage(1);
           }}
         >
@@ -520,23 +513,23 @@ function TaskList({
             all: "Все статусы",
             ...statusNames,
           }).map(([k, v]) => (
-            <NativeSelectOption key={k} value={k}>
+            <AppSelectOption key={k} value={k}>
               {v}
-            </NativeSelectOption>
+            </AppSelectOption>
           ))}
-        </NativeSelect>
-        <NativeSelect
+        </AppSelect>
+        <AppSelect
           aria-label="Срок задач"
           value={due}
-          onChange={(e) => {
-            setDue(e.target.value);
+          onValueChange={(value) => {
+            setDue(value);
             setPage(1);
           }}
         >
-          <NativeSelectOption value="">Все сроки</NativeSelectOption>
-          <NativeSelectOption value="today">На сегодня</NativeSelectOption>
-          <NativeSelectOption value="overdue">Просроченные</NativeSelectOption>
-        </NativeSelect>
+          <AppSelectOption value="">Все сроки</AppSelectOption>
+          <AppSelectOption value="today">На сегодня</AppSelectOption>
+          <AppSelectOption value="overdue">Просроченные</AppSelectOption>
+        </AppSelect>
         <label className="checkline">
           <Checkbox
             checked={mine}

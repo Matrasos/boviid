@@ -7,6 +7,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/date-picker";
 import { Label } from "@/components/ui/label";
 import type { User } from "@/types";
 
@@ -47,6 +48,7 @@ export function TextField({
   name,
   value,
   onChange,
+  type,
   ...props
 }: {
   label: string;
@@ -57,13 +59,28 @@ export function TextField({
   return (
     <div className="field">
       <Label htmlFor={name}>{label}</Label>
-      <Input
-        id={name}
-        name={name}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        {...props}
-      />
+      {type === "date" || type === "datetime-local" ? (
+        <DatePicker
+          {...props}
+          id={name}
+          name={name}
+          aria-label={label}
+          value={value}
+          onValueChange={onChange}
+          withTime={type === "datetime-local"}
+          min={props.min === undefined ? undefined : String(props.min)}
+          max={props.max === undefined ? undefined : String(props.max)}
+        />
+      ) : (
+        <Input
+          id={name}
+          name={name}
+          value={value}
+          type={type}
+          onChange={(e) => onChange(e.target.value)}
+          {...props}
+        />
+      )}
     </div>
   );
 }

@@ -6,10 +6,7 @@ import type { User } from "./types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { AppSelect, AppSelectOption } from "@/components/app-select";
 import {
   Table,
   TableBody,
@@ -449,20 +446,20 @@ function StaffForm({
           />
           <label className="field">
             Роль
-            <NativeSelect
+            <AppSelect
               aria-label="Роль сотрудника"
               value={role}
-              onChange={(e) => {
-                setRole(e.target.value);
+              onValueChange={(value) => {
+                setRole(value);
                 setOverrides({});
               }}
             >
               {Object.entries(data.roles).map(([key, label]) => (
-                <NativeSelectOption key={key} value={key}>
+                <AppSelectOption key={key} value={key}>
                   {label}
-                </NativeSelectOption>
+                </AppSelectOption>
               ))}
-            </NativeSelect>
+            </AppSelect>
           </label>
         </div>
         <label className="checkline">

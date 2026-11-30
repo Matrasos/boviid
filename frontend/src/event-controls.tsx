@@ -3,10 +3,7 @@ import { api, post, useData, message, day } from "./api";
 import type { Event as HerdEvent, Merge } from "./types";
 import { Window, TextField, ErrorMessage } from "@/components/workflow-ui";
 import { Button } from "@/components/ui/button";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { AppSelect, AppSelectOption } from "@/components/app-select";
 import { AuditDetails } from "./workflow";
 
 export type CalfDraft = {
@@ -64,14 +61,14 @@ export function CalfFields({
             ))}
             <label className="field">
               Пол телёнка
-              <NativeSelect
+              <AppSelect
                 aria-label={`Пол телёнка ${i + 1}`}
                 value={r.sex}
-                onChange={(e) => update(i, "sex", e.target.value)}
+                onValueChange={(value) => update(i, "sex", value)}
               >
-                <NativeSelectOption value="female">Самка</NativeSelectOption>
-                <NativeSelectOption value="male">Самец</NativeSelectOption>
-              </NativeSelect>
+                <AppSelectOption value="female">Самка</AppSelectOption>
+                <AppSelectOption value="male">Самец</AppSelectOption>
+              </AppSelect>
             </label>
           </div>
           {rows.length > 1 && (
