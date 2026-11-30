@@ -9,7 +9,7 @@ import {
   Clock3,
 } from "lucide-react";
 import { api, post, useData, message, day, today } from "./api";
-import type { Animal, User, Page, Event as HerdEvent } from "./types";
+import type { User, Page, Event as HerdEvent } from "./types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -25,10 +25,11 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Window, TextField, ErrorMessage, can } from "@/components/workflow-ui";
-import { AnimalPicker } from "./workflow";
+import { AnimalSelect, type AnimalSelection } from "@/components/animal-select";
+import { FieldLabel } from "@/components/field-label";
 import "./operations.css";
 
-type AnimalRef = Pick<Animal, "id" | "inj" | "inventory">;
+type AnimalRef = AnimalSelection;
 type Task = {
   id: number;
   animal_id: string;
@@ -102,11 +103,19 @@ export function TaskForm({
   const [animal, setAnimal] = useState<AnimalRef | null>(
     initial ||
       (task
-        ? { id: task.animal_id, inj: task.animal_label, inventory: "" }
+        ? {
+            id: task.animal_id,
+            inj: "",
+            inventory: "",
+            label: task.animal_label,
+          }
         : signal
           ? {
               id: signal.animal_id,
-              inj: signal.animal_label,
+              inj:
+                signal.animal_label === signal.inventory
+                  ? ""
+                  : signal.animal_label,
               inventory: signal.inventory,
             }
           : null),
@@ -127,7 +136,10 @@ export function TaskForm({
   const directory = useData<Directory>("/tasks/directory/");
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!animal) return;
+    if (!animal) {
+      setError("Выберите животное для задачи.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -159,119 +171,108 @@ export function TaskForm({
   }
   return (
     <Window
-      title={task ? "Изменить задачу" : "Запланировать работу"}
-      description="Выберите животное, срок и ответственного. Задача не создаёт медицинское или производственное событие автоматически."
+      title={task ? "Изменить задачу" : "Новая задача"}
+      description="Поручение сотруднику по конкретному животному: что сделать и к какому сроку."
       onClose={onClose}
     >
-      {!animal ? (
-        <AnimalPicker onChoose={setAnimal} />
-      ) : (
-        <form onSubmit={save}>
-          <p>
-            <strong>{animal.inj || animal.inventory}</strong>
-            {!task && !signal && (
-              <Button
-                type="button"
-                variant="link"
-                onClick={() => setAnimal(null)}
-              >
-                Выбрать другое животное
-              </Button>
-            )}
-          </p>
-          <div className="form-grid">
-            <TextField
-              name="task-title"
-              label="Что нужно сделать"
-              value={title}
-              onChange={setTitle}
-              maxLength={180}
-              required
-            />
-            <TextField
-              name="task-due"
-              label="Срок выполнения"
-              type="date"
-              value={due}
-              onChange={setDue}
-              required
-            />
-            <label className="field">
-              Вид работы
-              <AppSelect
-                aria-label="Вид работы"
-                value={category}
-                onValueChange={(value) => setCategory(value)}
-              >
-                {Object.entries(
-                  directory.data?.categories || { general: "Уточнение данных" },
-                ).map(([k, v]) => (
-                  <AppSelectOption key={k} value={k}>
-                    {v}
-                  </AppSelectOption>
-                ))}
-              </AppSelect>
-            </label>
-            <label className="field">
-              Ответственный
-              <AppSelect
-                aria-label="Ответственный"
-                value={assignee}
-                onValueChange={(value) => setAssignee(value)}
-              >
-                <AppSelectOption value="">Пока не назначен</AppSelectOption>
-                {directory.data?.people.map((p) => (
-                  <AppSelectOption key={p.id} value={p.id}>
-                    {p.name}
-                  </AppSelectOption>
-                ))}
-              </AppSelect>
-            </label>
-            <label className="field">
-              Приоритет
-              <AppSelect
-                aria-label="Приоритет"
-                value={priority}
-                onValueChange={(value) => setPriority(value)}
-              >
-                <AppSelectOption value="normal">Обычный</AppSelectOption>
-                <AppSelectOption value="high">Высокий</AppSelectOption>
-              </AppSelect>
-            </label>
-          </div>
+      <form className="task-form" onSubmit={save}>
+        <AnimalSelect
+          value={animal}
+          onChange={setAnimal}
+          readOnly={!!task || !!signal}
+        />
+        <TextField
+          name="task-title"
+          label="Что нужно сделать"
+          value={title}
+          onChange={setTitle}
+          maxLength={180}
+          placeholder="Например, проверить номер бирки"
+          required
+        />
+        <div className="form-grid">
           <TextField
-            name="task-description"
-            label="Подробности и основание"
-            value={description}
-            onChange={setDescription}
-            maxLength={4000}
+            name="task-due"
+            label="Срок выполнения"
+            type="date"
+            value={due}
+            onChange={setDue}
+            required
           />
-          {task && (
-            <TextField
-              name="task-edit-reason"
-              label="Причина изменения задачи"
-              value={reason}
-              onChange={setReason}
-              minLength={8}
-              maxLength={4000}
-              required
-            />
-          )}
-          <ErrorMessage text={error || directory.error} />
-          <div className="modal-actions">
-            <Button type="button" variant="outline" onClick={onClose}>
-              Отмена
-            </Button>
-            <Button disabled={busy || !directory.data}>
-              {busy
-                ? "Сохраняем…"
-                : task
-                  ? "Сохранить задачу"
-                  : "Создать задачу"}
-            </Button>
+          <div className="field">
+            <FieldLabel htmlFor="task-priority" label="Приоритет" />
+            <AppSelect
+              id="task-priority"
+              aria-label="Приоритет"
+              value={priority}
+              onValueChange={setPriority}
+            >
+              <AppSelectOption value="normal">Обычный</AppSelectOption>
+              <AppSelectOption value="high">Высокий</AppSelectOption>
+            </AppSelect>
           </div>
-        </form>
-      )}
+          <div className="field">
+            <FieldLabel htmlFor="task-category" label="Вид работы" />
+            <AppSelect
+              id="task-category"
+              aria-label="Вид работы"
+              value={category}
+              onValueChange={(value) => setCategory(value)}
+            >
+              {Object.entries(
+                directory.data?.categories || { general: "Уточнение данных" },
+              ).map(([k, v]) => (
+                <AppSelectOption key={k} value={k}>
+                  {v}
+                </AppSelectOption>
+              ))}
+            </AppSelect>
+          </div>
+          <div className="field">
+            <FieldLabel htmlFor="task-assignee" label="Ответственный" />
+            <AppSelect
+              id="task-assignee"
+              aria-label="Ответственный"
+              value={assignee}
+              onValueChange={(value) => setAssignee(value)}
+            >
+              <AppSelectOption value="">Пока не назначен</AppSelectOption>
+              {directory.data?.people.map((p) => (
+                <AppSelectOption key={p.id} value={p.id}>
+                  {p.name}
+                </AppSelectOption>
+              ))}
+            </AppSelect>
+          </div>
+        </div>
+        <TextField
+          name="task-description"
+          label="Подробности и основание"
+          value={description}
+          onChange={setDescription}
+          maxLength={4000}
+        />
+        {task && (
+          <TextField
+            name="task-edit-reason"
+            label="Причина изменения задачи"
+            value={reason}
+            onChange={setReason}
+            minLength={8}
+            maxLength={4000}
+            required
+          />
+        )}
+        <ErrorMessage text={error || directory.error} />
+        <div className="modal-actions">
+          <Button type="button" variant="outline" onClick={onClose}>
+            Отмена
+          </Button>
+          <Button disabled={busy || !directory.data || !animal}>
+            {busy ? "Сохраняем…" : task ? "Сохранить задачу" : "Создать задачу"}
+          </Button>
+        </div>
+      </form>
     </Window>
   );
 }

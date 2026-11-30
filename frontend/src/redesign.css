@@ -224,6 +224,99 @@ h2 {
 .parent-picker-footer:empty {
   display: none;
 }
+.task-form {
+  display: grid;
+  gap: 20px;
+}
+.task-form .field {
+  margin: 0;
+  min-width: 0;
+}
+.task-form .form-grid {
+  gap: 20px 18px;
+}
+.task-form .modal-actions {
+  margin-top: 0;
+}
+.animal-select-trigger {
+  width: 100%;
+  min-width: 0;
+  min-height: 41px;
+  height: auto;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: normal;
+}
+.animal-select-trigger > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.animal-select-popover {
+  z-index: 60;
+  width: var(--radix-popover-trigger-width);
+  max-width: calc(100vw - 32px);
+  max-height: var(--radix-popover-content-available-height);
+  padding: 0;
+  overflow: hidden;
+}
+.animal-select-popover [data-slot="command"] {
+  max-height: min(360px, var(--radix-popover-content-available-height));
+}
+.animal-select-popover [data-slot="command-list"] {
+  min-height: 0;
+}
+.animal-select-popover [data-slot="command-input-wrapper"] {
+  flex-shrink: 0;
+  height: 44px;
+}
+.animal-select-popover [data-slot="command-input"] {
+  min-width: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.animal-select-option {
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.animal-select-option > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.animal-select-option strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.animal-select-option small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.animal-select-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.animal-select-more {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
 [data-slot="input"],
 [data-slot="select-trigger"],
 textarea {
