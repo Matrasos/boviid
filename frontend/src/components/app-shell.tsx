@@ -1,5 +1,5 @@
 import { BrandMark } from "@/components/brand-mark";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -205,10 +205,9 @@ export function AppShell({
   });
   const [mobile, setMobile] = useState(false);
   const [search, setSearch] = useState(false);
+  const searchTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLButtonElement>(null);
   const section = route.split(/[/?]/)[0];
-  const title = route.startsWith("animals/")
-    ? "Паспорт животного"
-    : nav.find((n) => n[0] === section)?.[1] || "Стадо";
   useEffect(() => {
     setMobile(false);
     setSearch(false);
@@ -217,6 +216,7 @@ export function AppShell({
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setMobile(false);
         setSearch((s) => !s);
       }
     };
@@ -244,13 +244,14 @@ export function AppShell({
         <BrandMark className="brand-mark" size={38} />
         <span className="nav-label">Стадо</span>
       </a>
-      {desktop && (
-        <div className="sidebar-controls">
+      <div className="sidebar-controls">
+        <div className="nav-caption">Навигация</div>
+        {desktop && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                className="desktop-sidebar-toggle"
+                className="sidebar-action desktop-sidebar-toggle"
                 aria-label={collapsed ? "Развернуть меню" : "Свернуть меню"}
                 aria-expanded={!collapsed}
                 aria-controls="desktop-navigation"
@@ -270,8 +271,30 @@ export function AppShell({
               <TooltipContent side="right">Развернуть меню</TooltipContent>
             )}
           </Tooltip>
-        </div>
-      )}
+        )}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              ref={desktop ? searchTriggerRef : undefined}
+              variant="ghost"
+              className="sidebar-action sidebar-search"
+              aria-label="Поиск по бирке или разделу"
+              aria-keyshortcuts="Control+k Meta+k"
+              onClick={() => {
+                setMobile(false);
+                setSearch(true);
+              }}
+            >
+              <Search size={19} aria-hidden="true" />
+              <span className="nav-label">Поиск</span>
+              {desktop && <kbd className="sidebar-shortcut">Ctrl K</kbd>}
+            </Button>
+          </TooltipTrigger>
+          {compact && (
+            <TooltipContent side="right">Поиск · Ctrl K</TooltipContent>
+          )}
+        </Tooltip>
+      </div>
       <nav
         id={desktop ? "desktop-navigation" : undefined}
         aria-label="Основная навигация"
@@ -349,7 +372,14 @@ export function AppShell({
           {navigation(collapsed, true)}
         </aside>
         <Sheet open={mobile} onOpenChange={setMobile}>
-          <SheetContent side="left" className="mobile-sidebar">
+          <SheetContent
+            side="left"
+            className="mobile-sidebar"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (!search) mobileMenuRef.current?.focus();
+            }}
+          >
             <SheetTitle className="sr-only">Меню Стадо</SheetTitle>
             <SheetDescription className="sr-only">
               Разделы, доступные вашей роли
@@ -358,39 +388,18 @@ export function AppShell({
           </SheetContent>
         </Sheet>
         <div className="workspace">
-          <header className="app-header">
-            <div className="header-start">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="mobile-menu"
-                aria-label="Открыть меню"
-                onClick={() => setMobile(true)}
-              >
-                <Menu size={21} />
-              </Button>
-              <span className="breadcrumb">
-                Хозяйство <ChevronRight size={14} />
-                <strong>{title}</strong>
-              </span>
-            </div>
-            <div className="header-tools">
-              <Button
-                variant="outline"
-                className="global-search-trigger"
-                onClick={() => setSearch(true)}
-                aria-label="Поиск по бирке или разделу"
-              >
-                <Search size={17} />
-                <span>Поиск</span>
-                <kbd>Ctrl K</kbd>
-              </Button>
-              <span className="header-avatar" title={user.role_name}>
-                {(user.full_name || user.username).slice(0, 1).toUpperCase()}
-              </span>
-            </div>
-          </header>
           <main className="content" id="main-content" tabIndex={-1}>
+            <Button
+              ref={mobileMenuRef}
+              variant="outline"
+              className="mobile-menu"
+              aria-label="Открыть меню"
+              aria-expanded={mobile}
+              onClick={() => setMobile(true)}
+            >
+              <Menu size={19} aria-hidden="true" />
+              Меню
+            </Button>
             {children}
             <footer>
               <span>Стадо</span>
@@ -402,6 +411,12 @@ export function AppShell({
           <DialogContent
             className="search-dialog sm:max-w-xl"
             showCloseButton={false}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              const trigger = searchTriggerRef.current;
+              if (trigger?.getClientRects().length) trigger.focus();
+              else mobileMenuRef.current?.focus();
+            }}
           >
             <DialogHeader className="sr-only">
               <DialogTitle>Быстрый поиск</DialogTitle>

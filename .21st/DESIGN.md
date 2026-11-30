@@ -33,3 +33,5 @@ Desktop navigation: the collapse/expand button sits inside the sidebar, directly
 Active navigation uses background and text color only; no trailing indicator dot.
 
 The collapse control matches navigation rows: visible «Свернуть» label when expanded, the same 19px icon, padding, font and hover surface. The collapsed rail shows the icon and «Развернуть меню» tooltip.
+
+No application top header or breadcrumb bar. Group «Навигация» contains collapse and global search actions styled like menu rows; search follows collapse and supports Ctrl/Cmd+K. On mobile, a small sticky «Меню» button in the content opens the drawer. Closing the drawer for search must preserve input focus; Escape returns focus to the visible trigger.

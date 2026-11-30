@@ -89,7 +89,8 @@
     "User simplified the Stado mark: replace the milk drop with one white square containing the blue cow; remove the separate tinted outer tile and shadow. Use this mark in navigation, login, passports and favicon.",
     "User requested removal of the farm card and identity-review tip from the sidebar. Move theme selection from the top bar to a segmented light/dark control above the employee profile, also available in collapsed and mobile navigation. Reuse installed Radix ToggleGroup and shadcn Button; 21st catalog search still requires sign-in.",
     "User clarified that the theme selector belongs below the separator, in the same footer region as the employee profile. Move the separator above the entire footer and remove the «Управление стадом» subtitle from the brand.",
-    "User moved the collapse/expand button from the header into the sidebar above «Хозяйство». Add synchronized 280ms sidebar/workspace transitions and label fades, preserve keyboard focus and saved state, and disable animation for reduced-motion preferences."
+    "User moved the collapse/expand button from the header into the sidebar above «Хозяйство». Add synchronized 280ms sidebar/workspace transitions and label fades, preserve keyboard focus and saved state, and disable animation for reduced-motion preferences.",
+    "User removed the entire top header. Move global search below collapse into the sidebar «Навигация» group with the same menu-row styling. Retain Ctrl/Cmd+K, collapsed icon tooltip, and mobile drawer search with explicit modal focus handling. Mobile navigation opens from a compact menu button in content."
   ],
   "evidence": [],
   "generatedAt": "2026-11-29T08:09:29.776Z"
