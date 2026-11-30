@@ -433,13 +433,20 @@ function TaskList({
   setCreating: (value: boolean) => void;
 }) {
   const [page, setPage] = useState(1),
-    [q, setQ] = useState(""),
+    [q, setQ] = useState(
+      new URLSearchParams(location.hash.split("?")[1] || "").get("q") || "",
+    ),
     [status, setStatus] = useState("active"),
     [mine, setMine] = useState(
       new URLSearchParams(location.hash.split("?")[1] || "").get("mine") ===
         "1",
     ),
-    [due, setDue] = useState(""),
+    [due, setDue] = useState(() => {
+      const value = new URLSearchParams(location.hash.split("?")[1] || "").get(
+        "due",
+      );
+      return value === "today" || value === "overdue" ? value : "";
+    }),
     [selected, setSelected] = useState<{ task: Task; action: string } | null>(
       null,
     );

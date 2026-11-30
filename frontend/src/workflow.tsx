@@ -29,10 +29,12 @@ export function AnimalPicker({
   onChoose,
   exclude,
   label = "Найти животное по бирке",
+  placeholder = "Бирка (ИНЖ), инвентарный номер или кличка",
 }: {
   onChoose: (a: Animal) => void;
   exclude?: string;
   label?: string;
+  placeholder?: string;
 }) {
   const [q, setQ] = useState(""),
     [search, setSearch] = useState("");
@@ -49,7 +51,7 @@ export function AnimalPicker({
         <Search size={18} />
         <Input
           aria-label={label}
-          placeholder="Бирка (ИНЖ), инвентарный номер или кличка"
+          placeholder={placeholder}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />

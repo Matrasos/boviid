@@ -1,22 +1,21 @@
 import { PageHeader } from "@/components/page-header";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   ArrowUpRight,
-  ArrowRight,
   Tag,
   ShieldAlert,
   ClipboardList,
   CircleCheck,
   CalendarDays,
-  Link2,
-  Layers,
-  Milk,
+  ChevronDown,
+  ChevronUp,
+  Plus,
 } from "lucide-react";
 import { Pie, PieChart, Cell } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "./ui/chart";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
+import { DashboardCard, DashboardLink } from "./dashboard-card";
 import { can } from "./workflow-ui";
 import type { User, Event, Hold } from "@/types";
 import { day, num, useData } from "@/api";
@@ -35,14 +34,24 @@ export type DashboardData = {
   holds: Hold[];
 };
 const categoryNames: Record<string, string> = {
-  link: "Связи событий",
-  identity: "Идентификация",
-  parent: "Происхождение",
-  calf: "Учёт телят",
-  data: "Данные паспорта",
+  link: "Найти животное для событий",
+  identity: "Проверить бирки и дубли",
+  parent: "Уточнить родителей",
+  calf: "Сопоставить телят с паспортами",
+  data: "Уточнить данные паспортов",
 };
 
-function TaskPreview() {
+function TaskPreview({
+  user,
+  revision,
+  onCreate,
+}: {
+  user: User;
+  revision: number;
+  onCreate: () => void;
+}) {
+  const manager = can(user, "tasks.manage");
+  const planHref = manager ? "#operations" : "#operations?mine=1";
   const { data, error } = useData<{
     totals: { active: number; mine: number; overdue: number };
     results: {
@@ -50,18 +59,31 @@ function TaskPreview() {
       title: string;
       due_date: string;
       animal_label: string;
+      assignee: string;
       overdue: boolean;
     }[];
-  }>("/tasks/?mine=1&status=active");
+  }>(
+    manager ? "/tasks/?status=active" : "/tasks/?mine=1&status=active",
+    revision,
+  );
   return (
-    <Card className="bento-card task-preview">
-      <div className="section-head">
-        <div>
-          <span className="section-kicker">Мой день</span>
-          <h2>Ближайшие задачи</h2>
-        </div>
-        <CalendarDays size={20} />
-      </div>
+    <DashboardCard
+      className="task-preview"
+      title={manager ? "Задачи хозяйства" : "Мои задачи"}
+      action={
+        manager && (
+          <Button variant="outline" size="sm" onClick={onCreate}>
+            <Plus size={15} />
+            Создать задачу
+          </Button>
+        )
+      }
+      footer={
+        <DashboardLink href={planHref}>
+          {manager ? "Открыть план работ" : "Все мои задачи"}
+        </DashboardLink>
+      }
+    >
       {error ? (
         <p className="error" role="alert">
           {error}
@@ -72,17 +94,36 @@ function TaskPreview() {
         </p>
       ) : (
         <>
-          <div className="task-preview-count">
-            <strong>{num(data.totals.mine)}</strong>
-            <span>назначено мне</span>
-            <Badge variant="outline">
-              {num(data.totals.overdue)} просрочено в хозяйстве
-            </Badge>
+          <div className="dashboard-task-stats">
+            <a href={planHref}>
+              <span>{manager ? "Открытые задачи" : "Назначено мне"}</span>
+              <strong>
+                {num(manager ? data.totals.active : data.totals.mine)}
+              </strong>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+            {manager && (
+              <a
+                href="#operations?due=overdue"
+                className={data.totals.overdue ? "has-overdue" : undefined}
+              >
+                <span>Просрочено</span>
+                <strong>{num(data.totals.overdue)}</strong>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            )}
           </div>
           {data.results.length ? (
             <div className="mini-task-list">
               {data.results.slice(0, 3).map((t) => (
-                <a href="#operations?mine=1" key={t.id}>
+                <a
+                  href={
+                    planHref +
+                    (manager ? "?q=" : "&q=") +
+                    encodeURIComponent(t.title)
+                  }
+                  key={t.id}
+                >
                   <span
                     className={
                       t.overdue ? "task-status-dot overdue" : "task-status-dot"
@@ -92,9 +133,10 @@ function TaskPreview() {
                     <strong>{t.title}</strong>
                     <small>
                       {t.animal_label} · {day(t.due_date)}
+                      {manager && " · " + t.assignee}
                     </small>
                   </span>
-                  <ArrowUpRight size={15} />
+                  <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -102,19 +144,15 @@ function TaskPreview() {
             <div className="quiet-empty">
               <CircleCheck size={22} />
               <span>
-                Назначенных задач нет
-                <small>
-                  Общий план и подсказки доступны в разделе контроля.
-                </small>
+                {manager
+                  ? "Открытых задач пока нет"
+                  : "Вам пока не назначили задачи"}
               </span>
             </div>
           )}
         </>
       )}
-      <a className="panel-bottom-link" href="#operations">
-        Открыть план работ <ArrowRight size={16} />
-      </a>
-    </Card>
+    </DashboardCard>
   );
 }
 
@@ -123,13 +161,18 @@ export function DashboardView({
   user,
   daily,
   events,
+  revision,
+  onCreateTask,
 }: {
   data: DashboardData;
   user: User;
   daily: ReactNode;
   events: ReactNode;
+  revision: number;
+  onCreateTask: () => void;
 }) {
   const [allGroups, setAllGroups] = useState(false);
+  const groupsId = useId();
   const activeStatus =
     d.statuses.find((s) => s.status.toLocaleLowerCase() === "в стаде")
       ?.status || "в стаде";
@@ -205,21 +248,78 @@ export function DashboardView({
           </Card>
         ))}
       </div>
+      {can(user, "animals.view") && daily}
       <div className="dashboard-bento">
-        {can(user, "animals.view") && (
-          <div className="dashboard-quick">{daily}</div>
+        {can(user, "tasks.view") && (
+          <TaskPreview
+            user={user}
+            revision={revision}
+            onCreate={onCreateTask}
+          />
         )}
-        {can(user, "tasks.view") && <TaskPreview />}
-        <Card className="bento-card herd-distribution">
-          <div className="section-head">
-            <div>
-              <span className="section-kicker">Структура стада</span>
-              <h2>Распределение по группам</h2>
-              <p>Активные карточки в учёте</p>
-            </div>
-            <Layers size={20} />
-          </div>
-          <div className="group-chart">
+        {can(user, "issues.view") && (
+          <DashboardCard
+            className="attention-panel"
+            title="Проверить данные"
+            meta={`Замечаний: ${num(d.issues)}`}
+            footer={
+              <DashboardLink href="#issues">
+                Открыть проверку данных
+              </DashboardLink>
+            }
+          >
+            {d.issue_categories.length ? (
+              d.issue_categories.map((x) => (
+                <a
+                  className="attention-row"
+                  href={"#issues?category=" + x.category}
+                  key={x.category}
+                >
+                  <span>{categoryNames[x.category] || x.category}</span>
+                  <strong>{num(x.count)}</strong>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              ))
+            ) : (
+              <div className="quiet-empty">
+                <CircleCheck size={22} />
+                Открытых замечаний нет
+              </div>
+            )}
+          </DashboardCard>
+        )}
+        <DashboardCard
+          className="herd-distribution"
+          title="Животные по группам"
+          meta={`В стаде · ${num(d.active)}`}
+          footer={
+            d.groups.length > 6 ? (
+              <Button
+                variant="outline"
+                className="group-expand dashboard-card-link"
+                aria-expanded={allGroups}
+                aria-controls={groupsId}
+                onClick={() => setAllGroups((v) => !v)}
+              >
+                {allGroups
+                  ? "Свернуть список"
+                  : `Показать все группы (${d.groups.length})`}
+                {allGroups ? (
+                  <ChevronUp size={16} />
+                ) : (
+                  <ChevronDown size={16} />
+                )}
+              </Button>
+            ) : can(user, "animals.view") ? (
+              <DashboardLink
+                href={"#animals?status=" + encodeURIComponent(activeStatus)}
+              >
+                Открыть животных
+              </DashboardLink>
+            ) : undefined
+          }
+        >
+          <div className="group-chart" id={groupsId}>
             {d.groups.length ? (
               (allGroups ? d.groups : d.groups.slice(0, 6)).map((g, i) => (
                 <button
@@ -252,37 +352,32 @@ export function DashboardView({
               <p className="quiet-empty">Активных карточек пока нет.</p>
             )}
           </div>
-          {d.groups.length > 6 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="group-expand"
-              onClick={() => setAllGroups((v) => !v)}
-            >
-              {allGroups
-                ? "Показать основные группы"
-                : `Все группы · ${d.groups.length}`}
-            </Button>
-          )}
-          <p className="panel-note">
-            Число карточек может отличаться от фактического поголовья: спорные
-            идентификаторы требуют сверки.
-          </p>
-        </Card>
-        <Card className="bento-card data-quality">
-          <div className="section-head">
-            <div>
-              <span className="section-kicker">Полнота учёта</span>
-              <h2>Связь с паспортами</h2>
-            </div>
-            <Link2 size={20} />
-          </div>
+        </DashboardCard>
+        <DashboardCard
+          className="data-quality"
+          title="События и животные"
+          meta={`Записей: ${num(d.events)}`}
+          footer={
+            d.unlinked && can(user, "issues.view") ? (
+              <DashboardLink href="#issues?category=link">
+                Разобрать записи без животного
+              </DashboardLink>
+            ) : can(user, "events.view") ? (
+              <DashboardLink href="#events">
+                Открыть журнал событий
+              </DashboardLink>
+            ) : undefined
+          }
+        >
           {d.events ? (
             <div className="link-chart">
               <ChartContainer
                 config={{
-                  linked: { label: "Связаны", color: "var(--primary)" },
-                  unlinked: { label: "Без связи", color: "var(--chart-muted)" },
+                  linked: { label: "С животным", color: "var(--primary)" },
+                  unlinked: {
+                    label: "Без животного",
+                    color: "var(--chart-muted)",
+                  },
                 }}
                 className="link-donut"
                 aria-label={`${num(linked)} событий связаны с паспортами, ${num(d.unlinked)} без связи`}
@@ -290,8 +385,8 @@ export function DashboardView({
                 <PieChart accessibilityLayer>
                   <Pie
                     data={[
-                      { name: "Связаны", value: linked },
-                      { name: "Без связи", value: d.unlinked },
+                      { name: "linked", value: linked },
+                      { name: "unlinked", value: d.unlinked },
                     ]}
                     dataKey="value"
                     nameKey="name"
@@ -310,7 +405,7 @@ export function DashboardView({
               </ChartContainer>
               <div className="donut-center" aria-hidden="true">
                 <strong>{percent}%</strong>
-                <span>событий связаны</span>
+                <span>событий связано</span>
               </div>
             </div>
           ) : (
@@ -318,73 +413,27 @@ export function DashboardView({
           )}
           <div className="chart-legend">
             <span>
-              <i />
-              Связаны с карточками<strong>{num(linked)}</strong>
+              <i />С животным<strong>{num(linked)}</strong>
             </span>
             <span>
               <i className="muted-dot" />
-              Без установленной связи<strong>{num(d.unlinked)}</strong>
+              Без животного<strong>{num(d.unlinked)}</strong>
             </span>
           </div>
-          <p className="micro-note">
-            Наличие связи ещё не подтверждает правильность данных.
-          </p>
-        </Card>
+        </DashboardCard>
         {can(user, "events.view") && (
-          <Card className="bento-card recent-activity">
-            <div className="section-head">
-              <div>
-                <span className="section-kicker">Лента хозяйства</span>
-                <h2>Последние добавленные события</h2>
-                <p>Новые записи и ранее собранная история</p>
-              </div>
-              <Button variant="outline" size="sm" asChild>
-                <a href="#events">
-                  Весь журнал <ArrowUpRight size={15} />
-                </a>
-              </Button>
-            </div>
+          <DashboardCard
+            className="recent-activity"
+            title="Последние записи"
+            meta="По времени добавления"
+            footer={
+              <DashboardLink href="#events">
+                Открыть журнал событий
+              </DashboardLink>
+            }
+          >
             {events}
-          </Card>
-        )}
-        {can(user, "issues.view") && (
-          <Card className="bento-card attention-panel">
-            <div className="section-head">
-              <div>
-                <span className="section-kicker">На контроле</span>
-                <h2>Требует внимания</h2>
-              </div>
-              <ShieldAlert size={20} />
-            </div>
-            {d.issue_categories.length ? (
-              d.issue_categories.map((x) => (
-                <a
-                  className="attention-row"
-                  href={"#issues?category=" + x.category}
-                  key={x.category}
-                >
-                  <span>{categoryNames[x.category] || x.category}</span>
-                  <strong>{num(x.count)}</strong>
-                  <ArrowUpRight size={15} />
-                </a>
-              ))
-            ) : (
-              <div className="quiet-empty">
-                <CircleCheck size={22} />
-                Открытых замечаний нет
-              </div>
-            )}
-            <p className="panel-note">
-              Объединение карточек подтверждает главный администратор. История
-              изменений сохраняется.
-            </p>
-            {can(user, "holds.view") && (
-              <a className="panel-bottom-link" href="#holds">
-                <Milk size={17} /> Ограничения по молоку{" "}
-                <ArrowRight size={16} />
-              </a>
-            )}
-          </Card>
+          </DashboardCard>
         )}
       </div>
     </div>

@@ -187,8 +187,9 @@ function ChartTooltipContent({
 
   return (
     <div
+      data-slot="chart-tooltip"
       className={cn(
-        "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
+        "grid min-w-[8rem] items-start gap-2 rounded-lg border border-border/50 bg-background px-3 py-2.5 text-xs shadow-xl",
         className,
       )}
     >
@@ -238,8 +239,9 @@ function ChartTooltipContent({
                       )
                     )}
                     <div
+                      data-slot="chart-tooltip-values"
                       className={cn(
-                        "flex flex-1 justify-between leading-none",
+                        "flex min-w-0 flex-1 justify-between gap-4 leading-snug",
                         nestLabel ? "items-end" : "items-center",
                       )}
                     >
@@ -250,7 +252,7 @@ function ChartTooltipContent({
                         </span>
                       </div>
                       {item.value != null && (
-                        <span className="font-mono font-medium text-foreground tabular-nums">
+                        <span className="shrink-0 whitespace-nowrap font-medium text-foreground tabular-nums">
                           {typeof item.value === "number"
                             ? item.value.toLocaleString()
                             : String(item.value)}

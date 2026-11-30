@@ -481,13 +481,13 @@ function DailyActions({ user, onSaved }: { user: User; onSaved: () => void }) {
     [animal, setAnimal] = useState<Animal | null>(null),
     [saved, setSaved] = useState(false);
   return (
-    <section className="panel daily-actions">
-      <div className="section-head">
-        <div>
-          <span className="section-kicker">Быстрое действие</span>
-          <h2>Найти животное</h2>
-          <p>Бирка, номер или кличка — и вся история перед вами.</p>
-        </div>
+    <section className="dashboard-toolbar" aria-label="Быстрые действия">
+      <h2>Найти животное</h2>
+      <AnimalPicker
+        onChoose={(a) => go("animals/" + a.id)}
+        placeholder="Бирка, номер или кличка"
+      />
+      <div className="dashboard-toolbar-actions">
         {user.write_kinds.length > 0 && (
           <Button
             onClick={() => {
@@ -499,11 +499,12 @@ function DailyActions({ user, onSaved }: { user: User; onSaved: () => void }) {
             Внести событие
           </Button>
         )}
+        <UiButton variant="outline" asChild>
+          <a href="#animals">
+            Все животные <ArrowRight size={16} />
+          </a>
+        </UiButton>
       </div>
-      <AnimalPicker onChoose={(a) => go("animals/" + a.id)} />
-      <a className="daily-registry-link" href="#animals">
-        Открыть весь реестр <ArrowRight size={16} />
-      </a>
       {saved && (
         <p role="status" className="success">
           Событие сохранено в истории животного и журнале действий.
@@ -539,7 +540,8 @@ function DailyActions({ user, onSaved }: { user: User; onSaved: () => void }) {
   );
 }
 function Overview({ user }: { user: User }) {
-  const [rev, setRev] = useState(0);
+  const [rev, setRev] = useState(0),
+    [creatingTask, setCreatingTask] = useState(false);
   const { data, error, loading } = useData<DashboardData>("/dashboard/", rev);
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBox text={error} />;
@@ -549,6 +551,8 @@ function Overview({ user }: { user: User }) {
       <DashboardView
         data={data}
         user={user}
+        revision={rev}
+        onCreateTask={() => setCreatingTask(true)}
         daily={
           <DailyActions user={user} onSaved={() => setRev((x) => x + 1)} />
         }
@@ -556,6 +560,14 @@ function Overview({ user }: { user: User }) {
           <EventRows events={data.recent_events.slice(0, 4)} user={user} />
         }
       />
+      {creatingTask && can(user, "tasks.manage") && (
+        <TaskForm
+          onClose={() => {
+            setCreatingTask(false);
+            setRev((x) => x + 1);
+          }}
+        />
+      )}
     </React.Suspense>
   );
 }
