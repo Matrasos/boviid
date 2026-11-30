@@ -58,7 +58,8 @@
       "Select",
       "Popover",
       "Calendar",
-      "Pagination"
+      "Pagination",
+      "Sonner"
     ],
     "preferredPrimitives": ["shadcn/ui"],
     "patterns": []
@@ -100,7 +101,8 @@
     "Task creation uses a persistent «Новая задача» form and a required full-width «Животное» field with shadcn Popover + Command search. Changing animals never replaces the form or clears draft fields. Label inventory/tag identifiers explicitly and show the name. Preserve fixed animal bindings for existing tasks and source signals, keyboard/escape behavior, 20px field spacing and 50/50 actions.",
     "Event history groups type, date and animal together, with up to four kind-specific metrics and one outlined «Подробности» action. User clarified that the connected vertical timeline must remain: remove separate card frames/backgrounds, connect icons and use one column on the dashboard. Full payload, calves, Excel/source metadata and permission-aware actions remain in a Dialog. Preserve status badges, native links, equal action widths and focus restoration; reserve a separate line column on narrow screens.",
     "Parent picker rows select a local draft without closing. Both parents share exactly two equal-width footer actions: «Убрать связь» and «Сохранить» for changed drafts or «Отменить» otherwise. Save applies the selection or removal to the animal form; closing/Escape/outside click cancels the draft. Clearly mark selection independently of keyboard focus, show a persistent summary and use inset search styling. Mother selection displays up to 30 matching records with no pagination/load-more action; search runs on the server across eligible animals, including those outside the initial list.",
-    "Keep both the continuous vertical timeline and full-width horizontal separators between events, with no trailing separator after the last event. Place the outlined «Подробности» button below metrics, left-aligned with the event text; retain its full-width narrow-screen layout."
+    "Keep both the continuous vertical timeline and full-width horizontal separators between events, with no trailing separator after the last event. Place the outlined «Подробности» button below metrics, left-aligned with the event text; retain its full-width narrow-screen layout.",
+    "CSV export shows a themed shadcn Sonner notification at bottom-right immediately, updates it on success/error, and offers explicit retry for failures. Preserve original filters and one in-flight request across navigation; show indeterminate progress rather than an invented percentage."
   ],
   "evidence": [],
   "generatedAt": "2026-11-29T08:09:29.776Z"

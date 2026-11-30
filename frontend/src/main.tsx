@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/page-header";
 import { FieldLabel } from "@/components/field-label";
 import { ParentPicker, type ParentSelection } from "@/components/parent-picker";
 import { BrandMark } from "@/components/brand-mark";
+import { CsvExportButton } from "@/components/csv-export-button";
+import { Toaster } from "@/components/ui/sonner";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -15,7 +17,6 @@ import {
   ArrowUpRight,
   ArrowLeft,
   ChevronRight,
-  Download,
   Printer,
   Check,
   AlertCircle,
@@ -693,9 +694,10 @@ function Animals({ user }: { user: User }) {
         countLabel="Карточек"
       >
         {can(user, "export") && (
-          <a className="button secondary" href={"/api/export/?" + params}>
-            <Download size={17} /> CSV
-          </a>
+          <CsvExportButton
+            query={params.toString()}
+            disabled={loading || q !== search}
+          />
         )}
         {can(user, "animals.create") && (
           <Button onClick={() => setCreate(true)}>
@@ -2682,6 +2684,7 @@ createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ThemeProvider>
       <App />
+      <Toaster />
     </ThemeProvider>
   </React.StrictMode>,
 );

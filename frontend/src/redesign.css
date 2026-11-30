@@ -278,6 +278,24 @@ h2 {
   font-weight: 500;
   color: var(--foreground);
 }
+.toaster[data-sonner-toaster] {
+  font-family: inherit;
+}
+[data-sonner-toaster] [data-sonner-toast].stado-toast {
+  padding: 18px;
+  border-radius: 14px;
+  gap: 12px;
+  font-family: inherit;
+}
+[data-sonner-toaster] [data-sonner-toast].stado-toast .stado-toast-description {
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+[data-sonner-toaster] [data-sonner-toast].stado-toast .stado-toast-action {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  flex-shrink: 0;
+}
 .employee-choice {
   display: grid;
   gap: 3px;
