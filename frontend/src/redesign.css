@@ -2121,6 +2121,15 @@ td {
 .operations-stats {
   gap: 12px;
 }
+.operations-intro {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.operations-intro > h2,
+.operations-intro > p {
+  margin: 0;
+}
 .task-plan > .filters {
   padding: 0 0 18px;
 }
