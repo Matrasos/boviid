@@ -1,3 +1,4 @@
+import { Pager } from "@/components/pager";
 import { PageHeader } from "@/components/page-header";
 import { BrandMark } from "@/components/brand-mark";
 import React, { useState, useEffect, useId, useRef } from "react";
@@ -11,7 +12,6 @@ import {
   Plus,
   ArrowUpRight,
   ArrowLeft,
-  ChevronLeft,
   ChevronRight,
   Download,
   Printer,
@@ -241,44 +241,6 @@ function Button({
     >
       {children}
     </UiButton>
-  );
-}
-function Pager({
-  data,
-  onChange,
-}: {
-  data: { page: number; pages: number; count: number };
-  onChange: (n: number) => void;
-}) {
-  return (
-    <div className="pager">
-      <span>Всего {num(data.count)} записей</span>
-      <div>
-        <UiButton
-          variant="ghost"
-          size="icon"
-          className="icon-btn"
-          aria-label="Предыдущая страница"
-          disabled={data.page <= 1}
-          onClick={() => onChange(data.page - 1)}
-        >
-          <ChevronLeft size={18} />
-        </UiButton>
-        <span>
-          {data.page} / {data.pages}
-        </span>
-        <UiButton
-          variant="ghost"
-          size="icon"
-          className="icon-btn"
-          aria-label="Следующая страница"
-          disabled={data.page >= data.pages}
-          onClick={() => onChange(data.page + 1)}
-        >
-          <ChevronRight size={18} />
-        </UiButton>
-      </div>
-    </div>
   );
 }
 function Modal({
@@ -699,12 +661,13 @@ function Animals({ user }: { user: User }) {
     [create, setCreate] = useState(false),
     [rev, setRev] = useState(0);
   useEffect(() => {
+    if (q === search) return;
     const t = setTimeout(() => {
       setSearch(q);
       setN(1);
     }, 250);
     return () => clearTimeout(t);
-  }, [q]);
+  }, [q, search]);
   const params = new URLSearchParams({
       q: search,
       status,
@@ -853,7 +816,7 @@ function Animals({ user }: { user: User }) {
             hint="Измените фильтры или загрузите данные хозяйства."
           />
         )}
-        {data && !loading && <Pager data={data} onChange={setN} />}
+        {data && <Pager data={data} onChange={setN} loading={loading} />}
       </section>
       {create && (
         <AnimalForm
@@ -1220,13 +1183,9 @@ function EventList({
       {loading ? (
         <Loading />
       ) : (
-        data && (
-          <>
-            <EventRows events={data.results} user={user} />
-            <Pager data={data} onChange={setN} />
-          </>
-        )
+        data && <EventRows events={data.results} user={user} />
       )}
+      {data && <Pager data={data} onChange={setN} loading={loading} />}
     </>
   );
 }
@@ -2004,7 +1963,7 @@ function Issues({
         ) : (
           <Empty text="Замечаний по этому фильтру нет" />
         )}
-        {data && !loading && <Pager data={data} onChange={setN} />}
+        {data && <Pager data={data} onChange={setN} loading={loading} />}
       </section>
       {selected && (
         <ReviewIssue
@@ -2415,11 +2374,11 @@ function AuditLog() {
                 <AuditDetails details={x.details} />
               </div>
             ))}
-            <Pager data={data} onChange={setN} />
           </>
         ) : (
           <Empty text="Изменений ещё нет" />
         )}
+        {data && <Pager data={data} onChange={setN} loading={loading} />}
       </section>
     </>
   );

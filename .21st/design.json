@@ -57,7 +57,8 @@
       "Skeleton",
       "Select",
       "Popover",
-      "Calendar"
+      "Calendar",
+      "Pagination"
     ],
     "preferredPrimitives": ["shadcn/ui"],
     "patterns": []
@@ -90,7 +91,8 @@
     "User removed the page container's 1600px width limit and requested equal padding on every side, including the bottom. Fill the available workspace with 32px padding on desktop, 24px up to 1200px, and 16px up to 720px.",
     "User requested concise actionable dashboard cards. Use a shared shadcn Card composition with short title, numeric context, content and full-width outline action. Replace the large search tile with a compact toolbar, show farm-wide tasks to task managers and personal tasks to other staff, support task creation and filtered drill-downs. Show tasks/review before groups/linkage, remove the three requested disclaimers, expand all groups via an outline button, and fix shared chart-tooltip spacing and stacking.",
     "Replace browser-native selects and date/datetime pickers throughout forms and filters with shadcn Select and Calendar + Popover. Keep manual Russian date/time entry, Monday-first Russian calendars, custom month/year selects, clear/today actions, keyboard focus/escape, required validation, empty filter values and ISO API data unchanged. Popups use shared surface tokens and fit 320px screens, including inside dialogs.",
-    "Animal tables have a visible «Проверка данных» header and textual «Нужна проверка» mark, followed by a «Паспорт» column with an explicit arrow link. Clicking a non-interactive part of the row opens the same passport; preserve text selection, modifier-clicks and native keyboard/link behavior. Keep table semantics and use hover/focus-within row emphasis."
+    "Animal tables have a visible «Проверка данных» header and textual «Нужна проверка» mark, followed by a «Паспорт» column with an explicit arrow link. Clicking a non-interactive part of the row opens the same passport; preserve text selection, modifier-clicks and native keyboard/link behavior. Keep table semantics and use hover/focus-within row emphasis.",
+    "Use official shadcn Pagination for shared list paging: record count at left, outlined current page, numbered pages with ellipses, previous/next controls at right. Use native buttons for local state, disable boundaries/loading, retain keyboard focus after page loads, and reduce adjacent numbers on small screens."
   ],
   "evidence": [],
   "generatedAt": "2026-11-29T08:09:29.776Z"

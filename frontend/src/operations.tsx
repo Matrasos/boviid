@@ -1,3 +1,4 @@
+import { Pager } from "@/components/pager";
 import { PageHeader } from "@/components/page-header";
 import { useState } from "react";
 import {
@@ -87,36 +88,6 @@ const eventNames: Record<string, string> = {
   movement: "Перемещение",
   departure: "Выбытие",
 };
-function Pages({
-  data,
-  onChange,
-}: {
-  data: { page: number; pages: number; count: number };
-  onChange: (n: number) => void;
-}) {
-  return (
-    <div className="operations-pager">
-      <span>
-        Всего: {data.count} · {data.page} / {data.pages}
-      </span>
-      <Button
-        variant="outline"
-        disabled={data.page <= 1}
-        onClick={() => onChange(data.page - 1)}
-      >
-        Назад
-      </Button>
-      <Button
-        variant="outline"
-        disabled={data.page >= data.pages}
-        onClick={() => onChange(data.page + 1)}
-      >
-        Далее
-      </Button>
-    </div>
-  );
-}
-
 export function TaskForm({
   animal: initial,
   task,
@@ -647,7 +618,14 @@ function TaskList({
           </p>
         </div>
       )}
-      {data && <Pages data={data} onChange={setPage} />}{" "}
+      {data && (
+        <Pager
+          className="operations-pager"
+          data={data}
+          onChange={setPage}
+          loading={loading}
+        />
+      )}{" "}
       {creating && <TaskForm onClose={() => setCreating(false)} />}{" "}
       {selected &&
         (selected.action === "edit" ? (
@@ -791,7 +769,14 @@ function ControlList({ section, user }: { section: string; user: User }) {
           </p>
         </div>
       )}
-      {data && <Pages data={data} onChange={setPage} />}
+      {data && (
+        <Pager
+          className="operations-pager"
+          data={data}
+          onChange={setPage}
+          loading={loading}
+        />
+      )}
       {!!register.length && (
         <details className="operations-register">
           <summary>
@@ -853,7 +838,8 @@ function ControlList({ section, user }: { section: string; user: User }) {
               </TableBody>
             </Table>
           </div>
-          <Pages
+          <Pager
+            className="operations-pager"
             data={{
               page: registerPage,
               pages: Math.max(1, Math.ceil(register.length / 30)),

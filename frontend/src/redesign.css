@@ -49,6 +49,9 @@ h2 {
   border-radius: 18px;
   box-shadow: var(--surface-shadow);
 }
+.panel.no-pad {
+  padding: 0;
+}
 .section-head {
   align-items: flex-start;
   margin-bottom: 22px;
@@ -1193,6 +1196,55 @@ td {
 .animal-row-open svg {
   flex-shrink: 0;
 }
+.pager {
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 18px 22px;
+}
+.pager-count {
+  margin-right: auto;
+  white-space: nowrap;
+}
+.pager [data-slot="pagination"] {
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
+.pager [data-slot="pagination-content"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pager [data-slot="pagination-link"] {
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.pager [aria-current="page"] {
+  color: var(--foreground);
+}
+@media (max-width: 640px) {
+  .pager {
+    padding: 16px 0;
+  }
+  .panel.no-pad > .pager {
+    padding: 16px;
+  }
+  .pager [data-slot="pagination"] {
+    margin-left: auto;
+  }
+}
+@media (max-width: 1020px) {
+  .pagination-step-label {
+    display: none;
+  }
+  .pager [data-slot="pagination-link"],
+  .pager [data-slot="pagination-ellipsis"] {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 12px;
+  }
+}
 .animal-card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1266,10 +1318,6 @@ td {
   gap: 6px;
   color: var(--warning-text);
 }
-.pager {
-  padding: 18px 22px;
-}
-
 /* A layered ID card provides depth without moving readable passport content. */
 .passport-identity-layout {
   display: grid;
