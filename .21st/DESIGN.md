@@ -4,7 +4,7 @@ Product name: **Стадо**. Brand mark: a simple blue front-facing cow in one 
 
 An operational cattle-records application in Russian. React, TypeScript, Vite, Django and PostgreSQL. The audience is farm staff: zootechnicians, veterinarians, operators and managers.
 
-- User-approved milk light surfaces (#f5f3ee background, #fcfbf7 card) and graphite dark surfaces (#191a1d background, #25262a card), with blue accents (#355cdb light, #91acff dark). Semantic tokens for surfaces, controls, statuses and charts. Theme toggle on login and in the app header; saved preference, otherwise system theme.
+- User-approved milk light surfaces (#f5f3ee background, #fcfbf7 card) and graphite dark surfaces (#191a1d background, #25262a card), with blue accents (#355cdb light, #91acff dark). Semantic tokens for surfaces, controls, statuses and charts. Theme toggle on login; a segmented light/dark selector beside the profile at the bottom of the sidebar (icon-only when collapsed); saved preference, otherwise system theme.
 - Local Golos Text fonts and Lucide icons. No external font requests.
 - Persistent desktop navigation, mobile menu, scrollable tables, shadcn labelled forms, Radix dialog focus containment and keyboard-accessible tabs.
 - User preference: hide native horizontal and vertical scrollbar tracks throughout the application and standalone passport report. Preserve overflow and wheel, touch, trackpad and keyboard scrolling.
@@ -23,3 +23,5 @@ Reference patterns inspected:
 - [Finor](https://dribbble.com/shots/26739846-Finor-Dashboard-UI-Modern-Finance-Management-Web-App-Design): rounded bento composition and layered cards; adapted as an animal ID card, with no finance-specific data.
 
 No paid kit assets or invented farm metrics are included. 21st search still requires authentication; local `21st review` is available. Charts use actual stored observations; preserve the distinction between linked records and verified identity, and between test-day milk and lactation totals. Depth is restrained and does not move readable content. Respect reduced motion and maintain keyboard focus.
+
+Sidebar layout: no «Моё хозяйство» card or explanatory identity-review tip. Keep theme selection and employee profile at the bottom while the navigation scrolls independently on short screens. Theme selection reuses Radix ToggleGroup and shadcn Button with keyboard navigation and persistent preference.

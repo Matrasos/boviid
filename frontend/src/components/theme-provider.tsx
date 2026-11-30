@@ -2,7 +2,11 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 type Theme = "light" | "dark";
-type ThemeContextValue = { theme: Theme; toggleTheme: () => void };
+type ThemeContextValue = {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  toggleTheme: () => void;
+};
 const storageKey = "boviid-theme";
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -59,8 +63,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", sync);
   }, []);
 
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
+  function selectTheme(next: Theme) {
     applyTheme(next);
     setTheme(next);
     setPreference(next);
@@ -71,8 +74,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function toggleTheme() {
+    selectTheme(theme === "dark" ? "light" : "dark");
+  }
+
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{ theme, setTheme: selectTheme, toggleTheme }}
+    >
       {children}
     </ThemeContext.Provider>
   );

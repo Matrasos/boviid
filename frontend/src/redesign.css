@@ -114,6 +114,7 @@ textarea {
 }
 .sidebar .brand,
 .mobile-sidebar .brand {
+  flex-shrink: 0;
   margin: 0 10px 30px;
   padding: 0;
   gap: 10px;
@@ -135,31 +136,18 @@ textarea {
   color: var(--muted-foreground);
   letter-spacing: 0;
 }
-.farm {
-  padding: 12px;
-  background: var(--card);
-  border-radius: 12px;
-  margin-bottom: 27px;
-}
-.farm-symbol {
-  color: var(--muted-foreground);
-  background: var(--secondary);
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-}
-.farm small {
-  font-size: 11px;
-}
 .sidebar nav,
 .mobile-sidebar nav {
   display: flex;
+  flex: 1;
+  min-height: 0;
   flex-direction: column;
   gap: 25px;
-  overflow: visible;
+  overflow-y: auto;
 }
 .nav-group {
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   gap: 4px;
 }
@@ -206,19 +194,44 @@ textarea {
   background: var(--primary);
 }
 .sidebar-bottom {
-  padding-top: 30px;
+  padding-top: 20px;
 }
-.sidebar-tip {
+.theme-tabs {
   display: flex;
-  gap: 9px;
-  padding: 14px 10px;
-  font-size: 11px;
-  color: var(--muted-foreground);
-  line-height: 1.65;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--secondary);
 }
-.sidebar-tip svg {
-  flex-shrink: 0;
-  margin-top: 2px;
+.theme-tabs .theme-option {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  gap: 6px;
+  color: var(--muted-foreground);
+}
+.theme-tabs .theme-option[data-state="on"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--surface-shadow);
+}
+.theme-tabs-compact {
+  flex-direction: column;
+  width: 44px;
+  margin-inline: auto;
+}
+.theme-tabs-compact .theme-option {
+  width: 34px;
+  flex: none;
+  padding: 0;
+}
+.theme-tabs-compact .theme-label {
+  display: none;
 }
 .user {
   margin: 0 -16px;
@@ -302,13 +315,6 @@ textarea {
   border-radius: 50%;
   font-size: 12px;
 }
-.header-tools .theme-toggle {
-  width: 36px;
-  height: 36px;
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
 .content {
   padding: 30px 32px 0;
   max-width: 1600px;
@@ -337,10 +343,6 @@ textarea {
 }
 .sidebar-compact .desktop-sidebar .brand {
   margin: 0 auto 30px;
-}
-.sidebar-compact .desktop-sidebar .farm {
-  padding: 10px;
-  justify-content: center;
 }
 .sidebar-compact .desktop-sidebar nav a {
   justify-content: center;

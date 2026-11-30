@@ -15,7 +15,6 @@ import {
   PanelLeftOpen,
   LogOut,
   ChevronRight,
-  Building2,
   Menu,
   ArrowUpRight,
 } from "lucide-react";
@@ -23,7 +22,7 @@ import { api, message } from "@/api";
 import type { Animal, Page, User } from "@/types";
 import { can } from "./workflow-ui";
 import { Button } from "./ui/button";
-import { ThemeToggle } from "./theme-toggle";
+import { ThemeTabs } from "./theme-toggle";
 import {
   Dialog,
   DialogContent,
@@ -247,15 +246,6 @@ export function AppShell({
           Стадо<span className="brand-caption">Управление стадом</span>
         </span>
       </a>
-      <div className="farm">
-        <span className="farm-symbol">
-          <Building2 size={18} />
-        </span>
-        <div className="nav-label">
-          <strong>Моё хозяйство</strong>
-          <small>Единый учёт животных</small>
-        </div>
-      </div>
       <nav aria-label="Основная навигация">
         {groups.map((group) => {
           const links = nav.filter(
@@ -290,10 +280,7 @@ export function AppShell({
         })}
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-tip nav-label">
-          <ShieldAlert size={16} />
-          <span>Спорные данные подтверждает главный администратор</span>
-        </div>
+        <ThemeTabs compact={compact} />
         <div className="user">
           <span className="user-avatar">
             {(user.full_name || user.username).slice(0, 1).toUpperCase()}
@@ -383,7 +370,6 @@ export function AppShell({
                 <span>Поиск</span>
                 <kbd>Ctrl K</kbd>
               </Button>
-              <ThemeToggle />
               <span className="header-avatar" title={user.role_name}>
                 {(user.full_name || user.username).slice(0, 1).toUpperCase()}
               </span>
