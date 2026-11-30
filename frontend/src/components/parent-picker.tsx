@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { AlertCircle, Check, ChevronsUpDown, LoaderCircle } from "lucide-react";
-import { api, day, message, num } from "@/api";
+import { api, day, message } from "@/api";
 import type { Animal, Page } from "@/types";
 import { FieldLabel } from "./field-label";
 import { Button } from "./ui/button";
@@ -46,10 +46,7 @@ export function ParentPicker({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ParentSelection | null>(value);
   const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
   const [options, setOptions] = useState<ParentSelection[]>([]);
-  const [total, setTotal] = useState(0);
-  const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
@@ -68,7 +65,6 @@ export function ParentPicker({
             const params = new URLSearchParams({
               parent: "mother",
               q: search,
-              page: String(page),
             });
             if (animalId) params.set("exclude", animalId);
             if (/^\d{4}-\d{2}-\d{2}$/.test(birthDate))
@@ -77,7 +73,7 @@ export function ParentPicker({
               signal: controller.signal,
             });
             if (controller.signal.aborted) return;
-            const items = data.results.map((a) => ({
+            const items = data.results.slice(0, 30).map((a) => ({
               id: a.id,
               label: a.inj || `Инв. № ${a.inventory}`,
               detail: [
@@ -89,11 +85,7 @@ export function ParentPicker({
                 .join(" · "),
               needsReview: a.needs_review,
             }));
-            setOptions((previous) =>
-              page === 1 ? items : [...previous, ...items],
-            );
-            setTotal(data.count);
-            setPages(data.pages);
+            setOptions(items);
           } else {
             const data = await api<{ bulls: Bull[] }>("/references/", {
               signal: controller.signal,
@@ -113,13 +105,13 @@ export function ParentPicker({
           if (!controller.signal.aborted) setLoading(false);
         }
       },
-      search && page === 1 ? 250 : 0,
+      search ? 250 : 0,
     );
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [open, mother, search, page, animalId, birthDate, retry]);
+  }, [open, mother, search, animalId, birthDate, retry]);
   const normalized = query.trim().toLocaleLowerCase();
   const visible = mother
     ? options
@@ -144,10 +136,7 @@ export function ParentPicker({
           if (next) {
             setDraft(value);
             setQuery("");
-            setPage(1);
             setOptions([]);
-            setTotal(0);
-            setPages(1);
             setLoading(true);
             setError("");
           }
@@ -183,7 +172,9 @@ export function ParentPicker({
               {mother ? "Выбрать мать" : "Выбрать отца"}
             </DialogTitle>
             <DialogDescription>
-              {mother ? "Животные из реестра хозяйства" : "Справочник быков"}
+              {mother
+                ? "До 30 результатов. Найдите нужное животное по бирке, номеру или кличке."
+                : "Справочник быков"}
             </DialogDescription>
           </DialogHeader>
           <Command shouldFilter={false} className="parent-picker-command">
@@ -198,10 +189,7 @@ export function ParentPicker({
               onValueChange={(q) => {
                 setQuery(q);
                 if (mother) {
-                  setPage(1);
                   setOptions([]);
-                  setTotal(0);
-                  setPages(1);
                   setLoading(true);
                 }
               }}
@@ -261,23 +249,6 @@ export function ParentPicker({
                       ? "Подходящих животных нет. Проверьте дату рождения или добавьте карточку матери."
                       : "Справочник быков пуст."}
                 </p>
-              )}
-              {mother && !error && (
-                <div className="parent-picker-pagination">
-                  <span className="small muted" aria-live="polite">
-                    Показано {num(options.length)} из {num(total)}
-                  </span>
-                  {page < pages && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={loading}
-                      onClick={() => setPage((n) => n + 1)}
-                    >
-                      Показать ещё
-                    </Button>
-                  )}
-                </div>
               )}
             </CommandList>
           </Command>
