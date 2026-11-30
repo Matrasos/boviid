@@ -1871,11 +1871,14 @@ td {
   background: transparent;
   box-shadow: none;
 }
+.event-card:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
 .event-card-content {
   --event-row-space: 20px;
   position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: 36px minmax(0, 1fr);
   gap: 18px 16px;
   padding: var(--event-row-space) 0;
 }
@@ -1883,7 +1886,7 @@ td {
   content: "";
   position: absolute;
   top: calc(var(--event-row-space) + 36px);
-  bottom: calc(-1 * var(--event-row-space));
+  bottom: calc(-1 * var(--event-row-space) - 1px);
   left: 18px;
   width: 1px;
   background: var(--border);
@@ -1891,7 +1894,7 @@ td {
 }
 .event-card-icon {
   grid-column: 1;
-  grid-row: 1 / 3;
+  grid-row: 1;
 }
 .event-card-heading {
   grid-column: 2;
@@ -1974,9 +1977,10 @@ td {
   font-variant-numeric: tabular-nums;
 }
 .event-card-open {
-  grid-column: 3;
-  grid-row: 1 / 3;
-  align-self: center;
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: start;
+  align-self: start;
   min-height: 40px;
 }
 .event-detail-content {
