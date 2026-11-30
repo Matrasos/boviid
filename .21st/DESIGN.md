@@ -1,4 +1,6 @@
-# BoviID design context
+# Стадо design context
+
+Product name: **Стадо**. Brand mark: a simple front-facing cow in a milk drop, used in the sidebar, login, passport and favicon. Internal deployment and saved-preference identifiers remain stable.
 
 An operational cattle-records application in Russian. React, TypeScript, Vite, Django and PostgreSQL. The audience is farm staff: zootechnicians, veterinarians, operators and managers.
 

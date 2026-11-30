@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/brand-mark";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -395,9 +396,9 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
       <div className="login-story">
         <div className="brand">
           <span className="brand-mark">
-            <Tag size={24} />
+            <BrandMark size={30} />
           </span>
-          BoviID
+          Стадо
         </div>
         <div>
           <span className="eyebrow">ЦИФРОВОЙ ПАСПОРТ СТАДА</span>
@@ -431,7 +432,7 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
             </div>
           </div>
         </div>
-        <span className="login-caption">BoviID · Единый учёт животных</span>
+        <span className="login-caption">Стадо · Единый учёт животных</span>
       </div>
       <div className="login-form">
         <div className="login-theme-control">

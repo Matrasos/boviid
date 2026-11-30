@@ -14,7 +14,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         call_command("seed_work_roles", verbosity=0)
         lines = [
-            "BoviID — локальные учётные записи. Не публиковать!",
+            "Стадо — локальные учётные записи. Не публиковать!",
             "http://localhost:8000",
             "",
         ]

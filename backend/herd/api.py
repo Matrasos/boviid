@@ -945,7 +945,7 @@ class Export(APIView):
         response = HttpResponse(
             "\ufeff" + buffer.getvalue(), content_type="text/csv; charset=utf-8"
         )
-        response["Content-Disposition"] = 'attachment; filename="boviid-registry.csv"'
+        response["Content-Disposition"] = 'attachment; filename="stado-registry.csv"'
         return response
 
 

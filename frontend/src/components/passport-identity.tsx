@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/brand-mark";
 import { useState } from "react";
 import {
   Tag,
@@ -25,7 +26,7 @@ export function PassportIdentity({ animal: a }: { animal: Animal }) {
         <Card className="identity-card">
           <div className="identity-top">
             <span>
-              <Tag size={18} /> BoviID
+              <BrandMark size={22} /> Стадо
             </span>
             <span>Цифровой паспорт</span>
           </div>

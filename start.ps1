@@ -36,7 +36,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Не удалось подготовить у�
 # Existing local credentials stay valid; bootstrap never resets passwords.
 docker compose exec -T app test -f /app/local-access.txt
 if ($LASTEXITCODE -eq 0) { docker compose cp app:/app/local-access.txt ./local-access.txt }
-Write-Host 'BoviID запущен: http://localhost:8000'
+Write-Host 'Стадо запущен: http://localhost:8000'
 Write-Host 'Логины и пароли: local-access.txt. Для остановки: docker compose stop'
 if (-not $NoBrowser) { Start-Process 'http://localhost:8000' }
 $global:LASTEXITCODE = 0

@@ -1,4 +1,4 @@
-# Проверка BoviID
+# Проверка Стадо
 
 Проверено 30.11.2026. Стек: React production build → Django/Waitress → PostgreSQL 17, Docker Desktop на Windows.
 

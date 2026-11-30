@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/brand-mark";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
@@ -208,7 +209,7 @@ export function AppShell({
   const section = route.split(/[/?]/)[0];
   const title = route.startsWith("animals/")
     ? "Паспорт животного"
-    : nav.find((n) => n[0] === section)?.[1] || "BoviID";
+    : nav.find((n) => n[0] === section)?.[1] || "Стадо";
   useEffect(() => {
     setMobile(false);
     setSearch(false);
@@ -239,13 +240,13 @@ export function AppShell({
           (nav.find(([key]) => can(user, navAccess[key]))?.[0] || "overview")
         }
         className="brand"
-        aria-label="BoviID — начало"
+        aria-label="Стадо — начало"
       >
         <span className="brand-mark">
-          <Tag size={22} />
+          <BrandMark size={29} />
         </span>
         <span className="nav-label">
-          BoviID<span className="brand-caption">Управление стадом</span>
+          Стадо<span className="brand-caption">Управление стадом</span>
         </span>
       </a>
       <div className="farm">
@@ -336,7 +337,7 @@ export function AppShell({
         </aside>
         <Sheet open={mobile} onOpenChange={setMobile}>
           <SheetContent side="left" className="mobile-sidebar">
-            <SheetTitle className="sr-only">Меню BoviID</SheetTitle>
+            <SheetTitle className="sr-only">Меню Стадо</SheetTitle>
             <SheetDescription className="sr-only">
               Разделы, доступные вашей роли
             </SheetDescription>
@@ -393,7 +394,7 @@ export function AppShell({
           <main className="content" id="main-content" tabIndex={-1}>
             {children}
             <footer>
-              <span>BoviID</span>
+              <span>Стадо</span>
               <span>История животного начинается с точной записи.</span>
             </footer>
           </main>
