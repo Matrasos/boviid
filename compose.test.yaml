@@ -1,0 +1,28 @@
+name: boviid-check
+services:
+  test-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: boviid_test
+      POSTGRES_USER: boviid_test
+      POSTGRES_PASSWORD: isolated-test-only
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boviid_test -d boviid_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+  tests:
+    build: .
+    environment:
+      SECRET_KEY: isolated-test-run-not-for-deployment
+      DB_HOST: test-db
+      DB_NAME: boviid_test
+      DB_USER: boviid_test
+      DB_PASSWORD: isolated-test-only
+    depends_on:
+      test-db: {condition: service_healthy}
+    command: python manage.py test herd --noinput
+networks:
+  default:
+    internal: true

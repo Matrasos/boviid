@@ -112,10 +112,21 @@ import {
   UndoMergeDialog,
 } from "./event-controls";
 import type { CalfDraft } from "./event-controls";
-import { StaffPage } from "./management";
-import { AuditLog } from "./audit-log";
-import { AuditReport } from "./audit-report";
-import { OperationsPage, TaskForm } from "./operations";
+const StaffPage = React.lazy(() =>
+  import("./management").then((m) => ({ default: m.StaffPage })),
+);
+const AuditLog = React.lazy(() =>
+  import("./audit-log").then((m) => ({ default: m.AuditLog })),
+);
+const AuditReport = React.lazy(() =>
+  import("./audit-report").then((m) => ({ default: m.AuditReport })),
+);
+const OperationsPage = React.lazy(() =>
+  import("./operations").then((m) => ({ default: m.OperationsPage })),
+);
+const TaskForm = React.lazy(() =>
+  import("./operations").then((m) => ({ default: m.TaskForm })),
+);
 import {
   AnimalPicker,
   ReportIssue,
@@ -2571,63 +2582,65 @@ function App() {
       }}
     >
       <ErrorBox text={logoutError} />
-      {!can(user, navAccess[section] || "") ? (
-        <section className="panel">
-          <h1>Раздел недоступен</h1>
-          <p>Администратор может изменить вашу роль или права.</p>
-          <div className="modal-actions">
-            {nav
-              .filter(([key]) => can(user, navAccess[key]))
-              .map(([key, title]) => (
-                <Button secondary key={key} onClick={() => go(key)}>
-                  {title}
-                </Button>
-              ))}
-          </div>
-        </section>
-      ) : section === "overview" ? (
-        <Overview user={user} />
-      ) : section === "operations" ? (
-        <OperationsPage key={query} user={user} />
-      ) : section === "animals" ? (
-        path.split("/")[1] ? (
-          <AnimalPage key={path} id={path.split("/")[1]} user={user} />
-        ) : (
-          <Animals key={query} user={user} />
-        )
-      ) : section === "events" ? (
-        <>
-          <PageHeader title="Журнал событий">
-            <Button onClick={() => go("animals")}>
-              Выбрать животное <ArrowRight size={17} />
-            </Button>
-          </PageHeader>
+      <React.Suspense fallback={<Loading />}>
+        {!can(user, navAccess[section] || "") ? (
           <section className="panel">
-            <EventList user={user} />
+            <h1>Раздел недоступен</h1>
+            <p>Администратор может изменить вашу роль или права.</p>
+            <div className="modal-actions">
+              {nav
+                .filter(([key]) => can(user, navAccess[key]))
+                .map(([key, title]) => (
+                  <Button secondary key={key} onClick={() => go(key)}>
+                    {title}
+                  </Button>
+                ))}
+            </div>
           </section>
-        </>
-      ) : section === "issues" ? (
-        <Issues user={user} query={query} />
-      ) : section === "staff" ? (
-        <StaffPage current={user} />
-      ) : section === "imports" ? (
-        <Imports />
-      ) : section === "holds" ? (
-        <Holds user={user} />
-      ) : section === "audit" ? (
-        path.split("/")[1] ? (
-          <AuditReport
-            key={path}
-            id={path.split("/")[1]}
-            query={query}
-            user={user}
-          />
+        ) : section === "overview" ? (
+          <Overview user={user} />
+        ) : section === "operations" ? (
+          <OperationsPage key={query} user={user} />
+        ) : section === "animals" ? (
+          path.split("/")[1] ? (
+            <AnimalPage key={path} id={path.split("/")[1]} user={user} />
+          ) : (
+            <Animals key={query} user={user} />
+          )
+        ) : section === "events" ? (
+          <>
+            <PageHeader title="Журнал событий">
+              <Button onClick={() => go("animals")}>
+                Выбрать животное <ArrowRight size={17} />
+              </Button>
+            </PageHeader>
+            <section className="panel">
+              <EventList user={user} />
+            </section>
+          </>
+        ) : section === "issues" ? (
+          <Issues user={user} query={query} />
+        ) : section === "staff" ? (
+          <StaffPage current={user} />
+        ) : section === "imports" ? (
+          <Imports />
+        ) : section === "holds" ? (
+          <Holds user={user} />
+        ) : section === "audit" ? (
+          path.split("/")[1] ? (
+            <AuditReport
+              key={path}
+              id={path.split("/")[1]}
+              query={query}
+              user={user}
+            />
+          ) : (
+            <AuditLog key={query} initialQuery={query} />
+          )
         ) : (
-          <AuditLog key={query} initialQuery={query} />
-        )
-      ) : (
-        <Empty text="Страница не найдена" />
-      )}
+          <Empty text="Страница не найдена" />
+        )}
+      </React.Suspense>
     </AppShell>
   );
 }

@@ -84,12 +84,10 @@ def issues_for_animals(animal_ids):
     ).distinct()
 
 
-def refresh_review(ids):
-    for a in Animal.objects.filter(pk__in=ids, merged_into=None):
-        a.needs_review = (
-            related_issues(a).filter(status__in=["open", "deferred"]).exists()
-        )
-        a.save(update_fields=["needs_review"])
+def refresh_review(ids=None):
+    from .review_flags import sync_review_flags
+
+    sync_review_flags(Animal.objects.all(), Issue.objects.all(), ids)
 
 
 def merge_cards(issue, data, user, note):

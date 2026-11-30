@@ -75,7 +75,7 @@ export function PassportIdentity({ animal: a }: { animal: Animal }) {
                 variant="secondary"
                 className="badge border-transparent bg-[var(--warning-bg)] text-[var(--warning-text)]"
               >
-                Проверить идентификацию
+                Нужна проверка
               </Badge>
             )}
           </div>

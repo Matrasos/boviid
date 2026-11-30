@@ -720,7 +720,7 @@ class Issues(APIView):
             candidates=candidates,
             evidence={"reported_by": request.user.username},
         )
-        Animal.objects.filter(pk__in=candidates).update(needs_review=True)
+        refresh_review(candidates)
         audit(
             request.user,
             "issue.created",
@@ -858,9 +858,9 @@ class ResolveIssue(APIView):
             i.resolution = note
             i.resolved_by = request.user
         i.save()
-        refresh_review(
-            [*canonical_ids(i.candidates), *([str(i.animal_id)] if i.animal_id else [])]
-        )
+        # Linking an event also changes the animals related to its other issues.
+        # Recompute as one batch, including the owner of event-only issues.
+        refresh_review()
         return Response({"ok": True, "status": i.status})
 
 

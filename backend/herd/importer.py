@@ -502,6 +502,10 @@ def import_workbook(file, filename, user=None):
                     )
     Event.objects.bulk_create(events, batch_size=2000)
     Issue.objects.bulk_create(issues, batch_size=1000)
+    # Flags reflect every unresolved issue, including event and parent links.
+    from .identity import refresh_review
+
+    refresh_review()
     report = {
         "sheets": {k: len(v) for k, v in tables.items()},
         "rows": sum(len(v) for v in tables.values()),

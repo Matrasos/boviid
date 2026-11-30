@@ -1,8 +1,18 @@
-import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react";
 import { CalendarDays } from "lucide-react";
-import { useDayPicker, type MonthCaptionProps } from "react-day-picker";
-import { ru } from "react-day-picker/locale";
-import { Calendar } from "./ui/calendar";
+const Calendar = lazy(() =>
+  import("./date-picker-calendar").then((m) => ({
+    default: m.DatePickerCalendar,
+  })),
+);
 import {
   Popover,
   PopoverAnchor,
@@ -12,7 +22,6 @@ import {
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
-import { AppSelect, AppSelectOption } from "./app-select";
 import { cn } from "@/lib/utils";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -44,53 +53,6 @@ function parseValue(text: string, withTime: boolean) {
   if (!dateFromIso(date)) return "";
   if (withTime && (+match[4] > 23 || +match[5] > 59)) return "";
   return withTime ? `${date}T${match[4]}:${match[5]}` : date;
-}
-
-function MonthCaption({ calendarMonth, className }: MonthCaptionProps) {
-  const { goToMonth, dayPickerProps } = useDayPicker();
-  const date = calendarMonth.date;
-  const firstYear = dayPickerProps.startMonth?.getFullYear() ?? 1900;
-  const lastYear =
-    dayPickerProps.endMonth?.getFullYear() ?? new Date().getFullYear() + 20;
-  return (
-    <div className={className}>
-      <div className="date-picker-caption">
-        <AppSelect
-          aria-label="Месяц"
-          value={date.getMonth()}
-          onValueChange={(month) =>
-            goToMonth(new Date(date.getFullYear(), +month, 1))
-          }
-          size="sm"
-        >
-          {Array.from({ length: 12 }, (_, month) => (
-            <AppSelectOption key={month} value={month}>
-              {new Date(2000, month, 1).toLocaleDateString("ru-RU", {
-                month: "long",
-              })}
-            </AppSelectOption>
-          ))}
-        </AppSelect>
-        <AppSelect
-          aria-label="Год"
-          value={date.getFullYear()}
-          onValueChange={(year) =>
-            goToMonth(new Date(+year, date.getMonth(), 1))
-          }
-          size="sm"
-        >
-          {Array.from(
-            { length: lastYear - firstYear + 1 },
-            (_, index) => lastYear - index,
-          ).map((year) => (
-            <AppSelectOption key={year} value={year}>
-              {year}
-            </AppSelectOption>
-          ))}
-        </AppSelect>
-      </div>
-    </div>
-  );
 }
 
 type DatePickerProps = Omit<
@@ -229,35 +191,44 @@ export function DatePicker({
             ?.focus();
         }}
       >
-        <Calendar
-          mode="single"
-          locale={ru}
-          weekStartsOn={1}
-          selected={selected}
-          month={month}
-          onMonthChange={setMonth}
-          onSelect={choose}
-          autoFocus
-          startMonth={
-            lower ||
-            new Date(Math.min(1900, selected?.getFullYear() || 1900), 0)
+        <Suspense
+          fallback={
+            <div
+              className="flex min-h-80 items-center justify-center text-sm text-muted-foreground"
+              role="status"
+            >
+              Загрузка календаря…
+            </div>
           }
-          endMonth={
-            upper ||
-            new Date(
-              Math.max(
-                new Date().getFullYear() + 20,
-                selected?.getFullYear() || 0,
-              ),
-              11,
-            )
-          }
-          disabled={[
-            ...(lower ? [{ before: lower }] : []),
-            ...(upper ? [{ after: upper }] : []),
-          ]}
-          components={{ MonthCaption }}
-        />
+        >
+          <Calendar
+            mode="single"
+            weekStartsOn={1}
+            selected={selected}
+            month={month}
+            onMonthChange={setMonth}
+            onSelect={choose}
+            autoFocus
+            startMonth={
+              lower ||
+              new Date(Math.min(1900, selected?.getFullYear() || 1900), 0)
+            }
+            endMonth={
+              upper ||
+              new Date(
+                Math.max(
+                  new Date().getFullYear() + 20,
+                  selected?.getFullYear() || 0,
+                ),
+                11,
+              )
+            }
+            disabled={[
+              ...(lower ? [{ before: lower }] : []),
+              ...(upper ? [{ after: upper }] : []),
+            ]}
+          />
+        </Suspense>
         {withTime && (
           <div className="date-picker-time">
             <Label htmlFor={`${inputId}-time`}>Время</Label>
