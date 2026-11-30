@@ -765,17 +765,17 @@ function Animals({ user }: { user: User }) {
               </AppSelectOption>
             ))}
           </AppSelect>
-          <div className="check">
-            <Checkbox
-              id="review-filter"
-              checked={review}
-              onCheckedChange={(checked) => {
-                setReview(checked === true);
-                setN(1);
-              }}
-            />
-            <Label htmlFor="review-filter">Нужна проверка</Label>
-          </div>
+          <AppSelect
+            aria-label="Проверка данных"
+            value={review ? "review" : ""}
+            onValueChange={(value) => {
+              setReview(value === "review");
+              setN(1);
+            }}
+          >
+            <AppSelectOption value="">Все записи</AppSelectOption>
+            <AppSelectOption value="review">Нужна проверка</AppSelectOption>
+          </AppSelect>
         </div>
         {(q || status || group || review) && (
           <div className="active-filters">
@@ -1536,25 +1536,19 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
         className="passport-page-head"
         title={a.name || a.inj || "Животное без бирки"}
       >
-        <div className="inline">
-          <Badge
-            tone={a.status.toLowerCase() === "в стаде" ? "green" : "neutral"}
-          >
-            {a.status}
-          </Badge>
-          {a.needs_review && (
-            <Badge tone="amber">Проверить идентификацию</Badge>
-          )}
-        </div>
         {user.write_kinds.length > 0 && (
-          <Button onClick={() => setEvent(true)}>
+          <UiButton size="lg" onClick={() => setEvent(true)}>
             <Plus size={18} />
             Добавить событие
-          </Button>
+          </UiButton>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <UiButton variant="outline" aria-label="Действия с паспортом">
+            <UiButton
+              variant="outline"
+              size="lg"
+              aria-label="Действия с паспортом"
+            >
               <MoreHorizontal size={18} />
               Действия
             </UiButton>

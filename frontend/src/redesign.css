@@ -1419,6 +1419,22 @@ td {
 .identity-bottom [data-slot="button"]:hover {
   background: #ffffff20;
 }
+.identity-statuses {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #ffffff28;
+  position: relative;
+  z-index: 1;
+}
+.identity-statuses [data-slot="badge"] {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
 .identity-facts {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1905,6 +1921,10 @@ td {
   }
   .passport-page-head .actions {
     justify-content: flex-start;
+    width: 100%;
+  }
+  .passport-page-head .actions > button {
+    flex: 1 1 auto;
   }
   .passport-tab-list {
     top: 62px;

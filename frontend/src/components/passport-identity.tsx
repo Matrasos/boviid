@@ -14,7 +14,9 @@ import {
 import type { Animal } from "@/types";
 import { day } from "@/api";
 import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
 import { Card } from "./ui/card";
+import { cn } from "@/lib/utils";
 
 export function PassportIdentity({ animal: a }: { animal: Animal }) {
   const [copied, setCopied] = useState(false),
@@ -55,6 +57,26 @@ export function PassportIdentity({ animal: a }: { animal: Animal }) {
               >
                 {copied ? <Check size={17} /> : <Copy size={17} />}
               </Button>
+            )}
+          </div>
+          <div className="identity-statuses" aria-label="Статус животного">
+            <Badge
+              variant="secondary"
+              className={cn(
+                "badge border-transparent",
+                a.status.toLowerCase() === "в стаде" &&
+                  "bg-[var(--success-bg)] text-[var(--success-text)]",
+              )}
+            >
+              {a.status || "Статус не указан"}
+            </Badge>
+            {a.needs_review && (
+              <Badge
+                variant="secondary"
+                className="badge border-transparent bg-[var(--warning-bg)] text-[var(--warning-text)]"
+              >
+                Проверить идентификацию
+              </Badge>
             )}
           </div>
         </Card>
