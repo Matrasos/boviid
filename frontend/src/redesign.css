@@ -1158,6 +1158,41 @@ td {
 .animal-link small {
   font-size: 12px;
 }
+.animal-row {
+  cursor: pointer;
+}
+.animal-row:hover,
+.animal-row:focus-within {
+  background: var(--accent);
+}
+.animal-row:hover .animal-link strong {
+  color: var(--primary);
+}
+.animal-table .review-mark {
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+.animal-table .review-mark svg {
+  flex-shrink: 0;
+}
+.animal-row-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 6px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.animal-row-open:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.animal-row-open svg {
+  flex-shrink: 0;
+}
 .animal-card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

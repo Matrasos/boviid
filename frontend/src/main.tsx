@@ -580,10 +580,32 @@ function Overview({ user }: { user: User }) {
   );
 }
 
+function openAnimalRow(
+  event: React.MouseEvent<HTMLTableRowElement>,
+  id: string,
+) {
+  if (
+    (event.button !== 0 && event.button !== 1) ||
+    event.defaultPrevented ||
+    (event.target instanceof Element &&
+      event.target.closest(
+        "a, button, input, select, textarea, [role=button]",
+      )) ||
+    window.getSelection()?.toString()
+  )
+    return;
+  event.preventDefault();
+  if (event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey) {
+    window.open("#animals/" + id, "_blank", "noopener");
+  } else {
+    go("animals/" + id);
+  }
+}
+
 function AnimalTable({ animals }: { animals: Animal[] }) {
   return (
     <div className="table-wrap">
-      <Table>
+      <Table className="animal-table">
         <TableHeader>
           <TableRow>
             <TableHead>Животное</TableHead>
@@ -591,25 +613,37 @@ function AnimalTable({ animals }: { animals: Animal[] }) {
             <TableHead>Дата рождения</TableHead>
             <TableHead>Группа</TableHead>
             <TableHead>Статус</TableHead>
-            <TableHead aria-label="Проверка" />
+            <TableHead>Проверка данных</TableHead>
+            <TableHead>Паспорт</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {animals.map((a) => (
-            <TableRow key={a.id}>
+            <TableRow
+              key={a.id}
+              className="animal-row"
+              onMouseDown={(event) => {
+                if (
+                  event.button === 1 &&
+                  !(
+                    event.target instanceof Element && event.target.closest("a")
+                  )
+                )
+                  event.preventDefault();
+              }}
+              onClick={(event) => openAnimalRow(event, a.id)}
+              onAuxClick={(event) => openAnimalRow(event, a.id)}
+            >
               <TableCell>
-                <button
-                  className="animal-link"
-                  onClick={() => go("animals/" + a.id)}
-                >
+                <div className="animal-link">
                   <span className="animal-avatar">
-                    <Tag size={17} />
+                    <Tag size={17} aria-hidden="true" />
                   </span>
                   <span>
                     <strong>{a.inj || "Бирка не указана"}</strong>
                     <small>{a.name || "Без клички"}</small>
                   </span>
-                </button>
+                </div>
               </TableCell>
               <TableCell className="mono">{a.inventory}</TableCell>
               <TableCell>{day(a.birth_date)}</TableCell>
@@ -624,15 +658,27 @@ function AnimalTable({ animals }: { animals: Animal[] }) {
                 </Badge>
               </TableCell>
               <TableCell>
-                {a.needs_review && (
+                {a.needs_review ? (
                   <span
                     className="review-mark"
                     title="Идентификаторы требуют проверки"
                   >
-                    <AlertCircle size={17} />
-                    <span className="sr-only">Нужна проверка</span>
+                    <AlertCircle size={16} aria-hidden="true" />
+                    Нужна проверка
                   </span>
+                ) : (
+                  <span aria-label="Проверка не отмечена">—</span>
                 )}
+              </TableCell>
+              <TableCell>
+                <a
+                  className="animal-row-open"
+                  href={"#animals/" + a.id}
+                  aria-label={`Открыть паспорт · ${a.inj || `инв. № ${a.inventory}`}${a.name ? ` · ${a.name}` : ""}`}
+                >
+                  Открыть паспорт
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
               </TableCell>
             </TableRow>
           ))}
