@@ -968,7 +968,7 @@ function AnimalForm({
           />
         )}
         <ErrorBox text={error} />
-        <div className="modal-actions animal-form-actions">
+        <div className="modal-actions">
           <Button secondary type="button" onClick={onClose}>
             Отмена
           </Button>
