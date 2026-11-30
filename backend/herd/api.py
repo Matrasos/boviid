@@ -45,6 +45,7 @@ from .event_workflows import (
 from .identity import (
     tag,
     related_issues,
+    issues_for_animals,
     refresh_review,
     canonical_ids,
     merge_cards,
@@ -276,9 +277,7 @@ class Dashboard(APIView):
         )
 
 
-def animal_query(request):
-    qs = Animal.objects.filter(merged_into=None).select_related("mother", "father")
-    q = request.query_params.get("q", "").strip()
+def search_animals(qs, q):
     if q:
         qs = qs.filter(
             Q(inventory__icontains=q)
@@ -288,7 +287,16 @@ def animal_query(request):
             | Q(identifiers__value__icontains=q)
             | Q(merged_cards__inj__icontains=q)
             | Q(merged_cards__inventory__icontains=q)
+            | Q(merged_cards__identifiers__value__icontains=q)
         )
+    return qs.distinct()
+
+
+def animal_query(request):
+    qs = search_animals(
+        Animal.objects.filter(merged_into=None).select_related("mother", "father"),
+        request.query_params.get("q", "").strip(),
+    )
     if request.query_params.get("status"):
         qs = qs.filter(status=request.query_params["status"])
     if request.query_params.get("group"):
@@ -657,16 +665,36 @@ class Issues(APIView):
     def get(self, request):
         require(request.user, "issues.view")
         qs = (
-            Issue.objects.select_related("event__author")
-            .filter(status=request.query_params.get("status", "open"))
+            Issue.objects.select_related("event__author", "event__animal", "event__updated_by", "resolved_by")
             .order_by("id")
         )
+        status = request.query_params.get("status", "open")
+        if status == "unresolved":
+            qs = qs.filter(status__in=["open", "deferred"])
+        elif status in ("open", "resolved", "deferred"):
+            qs = qs.filter(status=status)
+        elif status != "all":
+            raise ValidationError("Неизвестный статус проверки.")
         if request.query_params.get("category"):
             qs = qs.filter(category=request.query_params["category"])
+        a = None
         if request.query_params.get("animal"):
             a = get_animal(request.query_params["animal"])
             qs = qs.filter(pk__in=related_issues(a).values("pk"))
-        return Response(page(qs, request, issue_json))
+        q = request.query_params.get("q", "").strip()
+        if q:
+            animals = search_animals(Animal.objects.filter(merged_into=None), q)
+            related = issues_for_animals(animals.values_list("pk", flat=True))
+            qs = qs.filter(
+                Q(title__icontains=q) | Q(message__icontains=q)
+                | Q(pk__in=related.values("pk"))
+            )
+        result = page(qs, request, issue_json)
+        result["filter_animal"] = (
+            {"id": str(a.pk), "inj": a.inj, "inventory": a.inventory, "name": a.name}
+            if a else None
+        )
+        return Response(result)
 
     @transaction.atomic
     def post(self, request):

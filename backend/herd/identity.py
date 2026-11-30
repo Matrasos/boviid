@@ -63,7 +63,14 @@ def canonical_ids(ids):
 
 
 def related_issues(a):
-    ids = {str(a.pk), *map(str, a.merged_cards.values_list("pk", flat=True))}
+    return issues_for_animals([a.pk])
+
+
+def issues_for_animals(animal_ids):
+    ids = set(map(str, animal_ids))
+    if not ids:
+        return Issue.objects.none()
+    ids.update(map(str, Animal.objects.filter(merged_into_id__in=ids).values_list("pk", flat=True)))
     # Portable for PostgreSQL and SQLite; only identity/manual cases have candidates.
     candidate_issues = [
         pk
@@ -73,7 +80,7 @@ def related_issues(a):
         if ids.intersection(candidates)
     ]
     return Issue.objects.filter(
-        Q(animal_id__in=ids) | Q(event__animal_id=a.pk) | Q(pk__in=candidate_issues)
+        Q(animal_id__in=ids) | Q(event__animal_id__in=ids) | Q(pk__in=candidate_issues)
     ).distinct()
 
 

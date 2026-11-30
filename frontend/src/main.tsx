@@ -1,6 +1,7 @@
 import { Pager } from "@/components/pager";
 import { PageHeader } from "@/components/page-header";
 import { FieldLabel } from "@/components/field-label";
+import { AnimalSelect, type AnimalSelection } from "@/components/animal-select";
 import { ParentPicker, type ParentSelection } from "@/components/parent-picker";
 import { BrandMark } from "@/components/brand-mark";
 import { CsvExportButton } from "@/components/csv-export-button";
@@ -1818,7 +1819,7 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
           <UiButton
             variant="link"
             className="text-btn h-auto px-0 py-1 text-xs"
-            onClick={() => go("issues?animal=" + a.id)}
+            onClick={() => go("issues?animal=" + a.id + "&status=unresolved")}
           >
             Проверка данных <ArrowRight size={15} />
           </UiButton>
@@ -2072,42 +2073,108 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
   );
 }
 
-function Issues({
-  user,
-  initial,
-  animal = "",
-}: {
-  user: User;
-  initial: string;
-  animal?: string;
-}) {
-  const [category, setCategory] = useState(initial),
-    [status, setStatus] = useState("open"),
-    [n, setN] = useState(1),
+function Issues({ user, query }: { user: User; query: string }) {
+  const params = new URLSearchParams(query);
+  const animal = params.get("animal") || "",
+    category = params.get("category") || "",
+    status = params.get("status") || (animal ? "unresolved" : "open"),
+    search = params.get("q") || "",
+    n = Math.max(1, parseInt(params.get("page") || "1", 10) || 1);
+  const [q, setQ] = useState(search),
+    [chosenAnimal, setChosenAnimal] = useState<AnimalSelection | null>(null),
     [selected, setSelected] = useState<Issue | null>(null),
     [rev, setRev] = useState(0);
-  const { data, error, loading } = useData<Page<Issue>>(
-    `/issues/?category=${category}&status=${status}&page=${n}&animal=${animal}`,
-    rev,
-  );
+  function updateFilters(changes: Record<string, string>, resetPage = true) {
+    const next = new URLSearchParams({
+      q: search,
+      category,
+      status,
+      animal,
+      page: String(n),
+      ...changes,
+    });
+    if (resetPage) next.set("page", "1");
+    for (const [key, value] of [...next.entries()])
+      if (!value) next.delete(key);
+    window.history.replaceState(null, "", `#issues?${next}`);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+  useEffect(() => setQ(search), [search]);
+  useEffect(() => setSelected(null), [query]);
+  useEffect(() => {
+    if (q.trim() === search) return;
+    const timer = setTimeout(() => updateFilters({ q: q.trim() }), 250);
+    return () => clearTimeout(timer);
+  }, [q, search, query]);
+  const filters = new URLSearchParams({
+    q: search,
+    category,
+    status,
+    animal,
+    page: String(n),
+  }).toString();
+  const { data, error, loading } = useData<
+    Page<Issue> & { filter_animal: AnimalSelection | null }
+  >(`/issues/?${filters}`, rev);
+  const activeAnimal = animal
+    ? chosenAnimal?.id === animal
+      ? chosenAnimal
+      : data?.filter_animal?.id === animal
+        ? data.filter_animal
+        : null
+    : null;
+  const pending = loading || q.trim() !== search;
+  const statusLabels: Record<string, string> = {
+    open: "Открытые",
+    unresolved: "Открытые и отложенные",
+    resolved: "Решены",
+    deferred: "Отложены",
+    all: "Все статусы",
+  };
+  const hasFilters = !!(q || category || animal || status !== "open");
   return (
     <>
       <PageHeader title="Проверка данных">
-        <Badge tone="amber">{data ? num(data.count) : "…"} замечаний</Badge>
+        <Badge tone="amber">
+          {data && !pending && !error ? num(data.count) : "…"} замечаний
+        </Badge>
       </PageHeader>
       <div className="notice">
         Сотрудники отмечают вопросы к данным и дополняют паспорта. Главный
         администратор сравнивает карточки, подтверждает объединение или
         отмечает, что это разные животные. Каждое решение сохраняется.
       </div>
-      <section className="panel no-pad">
+      <section className="panel no-pad issues-panel">
         <div className="filters">
+          <label className="search">
+            <Search size={18} aria-hidden="true" />
+            <Input
+              aria-label="Поиск замечаний"
+              placeholder="Бирка, номер, кличка или текст замечания"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </label>
+          {can(user, "animals.view") && (
+            <AnimalSelect
+              filter
+              value={activeAnimal}
+              placeholder={animal ? "Выбранное животное" : "Все животные"}
+              onChange={(value) => {
+                setChosenAnimal(value);
+                updateFilters({ animal: value.id });
+              }}
+              onClear={() => {
+                setChosenAnimal(null);
+                updateFilters({ animal: "" });
+              }}
+            />
+          )}
           <AppSelect
             aria-label="Категория проблемы"
             value={category}
             onValueChange={(value) => {
-              setCategory(value);
-              setN(1);
+              updateFilters({ category: value });
             }}
           >
             <AppSelectOption value="">Все категории</AppSelectOption>
@@ -2121,19 +2188,67 @@ function Issues({
             aria-label="Статус проверки"
             value={status}
             onValueChange={(value) => {
-              setStatus(value);
-              setN(1);
+              updateFilters({ status: value });
             }}
           >
-            <AppSelectOption value="open">Открытые</AppSelectOption>
-            <AppSelectOption value="resolved">Решены</AppSelectOption>
-            <AppSelectOption value="deferred">Отложены</AppSelectOption>
+            {Object.entries(statusLabels).map(([key, label]) => (
+              <AppSelectOption key={key} value={key}>
+                {label}
+              </AppSelectOption>
+            ))}
           </AppSelect>
         </div>
+        {hasFilters && (
+          <div className="active-filters issue-active-filters">
+            <span>
+              {[
+                animal &&
+                  (activeAnimal
+                    ? `Животное: ${[activeAnimal.inj && `Бирка ${activeAnimal.inj}`, activeAnimal.inventory && `Инв. № ${activeAnimal.inventory}`, activeAnimal.name].filter(Boolean).join(" · ")}`
+                    : "Животное: выбранная карточка"),
+                search && `Поиск: ${search}`,
+                category && categories[category],
+                statusLabels[status],
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+            <div className="issue-filter-actions">
+              {animal && (
+                <UiButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setChosenAnimal(null);
+                    updateFilters({ animal: "" });
+                  }}
+                >
+                  Все животные
+                </UiButton>
+              )}
+              <UiButton
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setQ("");
+                  setChosenAnimal(null);
+                  updateFilters({
+                    q: "",
+                    category: "",
+                    status: "open",
+                    animal: "",
+                  });
+                }}
+              >
+                Сбросить фильтры
+              </UiButton>
+            </div>
+          </div>
+        )}
         <ErrorBox text={error} />
-        {loading ? (
+        {pending ? (
           <Loading />
-        ) : data?.results.length ? (
+        ) : error ? null : data?.results.length ? (
           <div className="issues-list">
             {data.results.map((i) => (
               <button
@@ -2148,6 +2263,23 @@ function Issues({
                   <div className="inline">
                     <strong>{i.title}</strong>
                     <Badge>{categories[i.category]}</Badge>
+                    {(status === "all" || status === "unresolved") && (
+                      <Badge
+                        tone={
+                          i.status === "resolved"
+                            ? "green"
+                            : i.status === "deferred"
+                              ? "amber"
+                              : undefined
+                        }
+                      >
+                        {i.status === "open"
+                          ? "Открыто"
+                          : i.status === "resolved"
+                            ? "Решено"
+                            : "Отложено"}
+                      </Badge>
+                    )}
                   </div>
                   <p>{i.message}</p>
                   <small>
@@ -2163,7 +2295,13 @@ function Issues({
         ) : (
           <Empty text="Замечаний по этому фильтру нет" />
         )}
-        {data && <Pager data={data} onChange={setN} loading={loading} />}
+        {data && !error && (
+          <Pager
+            data={data}
+            onChange={(page) => updateFilters({ page: String(page) }, false)}
+            loading={pending}
+          />
+        )}
       </section>
       {selected && (
         <ReviewIssue
@@ -2490,12 +2628,7 @@ function App() {
           </section>
         </>
       ) : section === "issues" ? (
-        <Issues
-          key={query}
-          user={user}
-          initial={new URLSearchParams(query).get("category") || ""}
-          animal={new URLSearchParams(query).get("animal") || ""}
-        />
+        <Issues user={user} query={query} />
       ) : section === "staff" ? (
         <StaffPage current={user} />
       ) : section === "imports" ? (

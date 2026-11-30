@@ -31,29 +31,37 @@ export function AnimalSelect({
   value,
   onChange,
   readOnly = false,
+  filter = false,
+  placeholder,
+  onClear,
 }: {
   value: AnimalSelection | null;
   onChange: (animal: AnimalSelection) => void;
   readOnly?: boolean;
+  filter?: boolean;
+  placeholder?: string;
+  onClear?: () => void;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const text = value
     ? [identity(value), value.name].filter(Boolean).join(" · ")
-    : "Выберите животное";
+    : placeholder || (filter ? "Все животные" : "Выберите животное");
   return (
-    <div className="field">
-      <FieldLabel
-        htmlFor={id}
-        label="Животное"
-        required
-        hint={
-          readOnly
-            ? "Задача связана с этим животным. Для другого животного создайте отдельную задачу."
-            : undefined
-        }
-      />
+    <div className={filter ? "animal-filter" : "field"}>
+      {!filter && (
+        <FieldLabel
+          htmlFor={id}
+          label="Животное"
+          required
+          hint={
+            readOnly
+              ? "Задача связана с этим животным. Для другого животного создайте отдельную задачу."
+              : undefined
+          }
+        />
+      )}
       {readOnly ? (
         <Input id={id} value={text} readOnly />
       ) : (
@@ -65,7 +73,9 @@ export function AnimalSelect({
               role="combobox"
               variant="outline"
               className="animal-select-trigger"
-              aria-required="true"
+              aria-required={!filter || undefined}
+              aria-label={filter ? "Животное для проверки" : undefined}
+              title={filter ? text : undefined}
             >
               <span className={value ? "" : "muted"}>{text}</span>
               <ChevronsUpDown size={16} aria-hidden="true" />
@@ -93,6 +103,14 @@ export function AnimalSelect({
                   onChange(animal);
                   setOpen(false);
                 }}
+                onClear={
+                  onClear
+                    ? () => {
+                        onClear();
+                        setOpen(false);
+                      }
+                    : undefined
+                }
               />
             )}
           </PopoverContent>
@@ -106,10 +124,12 @@ function AnimalOptions({
   inputRef,
   selected,
   onChoose,
+  onClear,
 }: {
   inputRef: React.Ref<HTMLInputElement>;
   selected?: string;
   onChoose: (animal: Animal) => void;
+  onClear?: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
@@ -133,6 +153,18 @@ function AnimalOptions({
         onValueChange={setQuery}
       />
       <CommandList aria-label="Животные">
+        {onClear && !query.trim() && (
+          <CommandGroup>
+            <CommandItem
+              value="all-animals"
+              className="animal-select-option"
+              onSelect={onClear}
+            >
+              <span>Все животные</span>
+              {!selected && <Check size={16} aria-hidden="true" />}
+            </CommandItem>
+          </CommandGroup>
+        )}
         {pending ? (
           <p className="animal-select-message" role="status">
             <LoaderCircle size={16} className="animate-spin" />

@@ -1539,6 +1539,41 @@ textarea {
 .active-filters > span {
   overflow-wrap: anywhere;
 }
+.issues-panel .animal-filter {
+  flex: 0 1 240px;
+  min-width: 0;
+}
+.issues-panel .issue-card .inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.issues-panel .animal-select-trigger {
+  height: 41px;
+}
+.issues-panel .animal-select-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.issue-active-filters {
+  flex-wrap: wrap;
+}
+.issue-active-filters > span {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.issue-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .issues-panel .animal-filter {
+    flex: 1 1 100%;
+  }
+}
 th {
   font-size: 12px;
   padding: 13px 20px;
