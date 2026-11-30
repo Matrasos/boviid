@@ -84,7 +84,7 @@
     "User moved the collapse/expand button from the header into the sidebar above «Хозяйство». Add synchronized 280ms sidebar/workspace transitions and label fades, preserve keyboard focus and saved state, and disable animation for reduced-motion preferences.",
     "User removed the entire top header. Move global search below collapse into the sidebar «Навигация» group with the same menu-row styling. Retain Ctrl/Cmd+K, collapsed icon tooltip, and mobile drawer search with explicit modal focus handling. Mobile navigation opens from a compact menu button in content.",
     "User standardized page headers after the dashboard: title left, actions and contextual metadata right, no header descriptions or eyebrows. Use shared PageHeader on all main sections and the passport; animal count is compact plain 14px text aligned to the title baseline with no badge, background or border. Staff and task creation actions appear in the header for the applicable tab and permissions.",
-    "User removed the page container's 1600px width limit. Fill the available workspace while retaining horizontal padding of 32px on desktop, 24px up to 1200px, and 16px up to 720px."
+    "User removed the page container's 1600px width limit and requested equal padding on every side, including the bottom. Fill the available workspace with 32px padding on desktop, 24px up to 1200px, and 16px up to 720px."
   ],
   "evidence": [],
   "generatedAt": "2026-11-29T08:09:29.776Z"

@@ -335,7 +335,7 @@ textarea {
   display: none;
 }
 .content {
-  padding: 30px 32px 0;
+  padding: 32px;
 }
 .content:focus {
   outline: none;
@@ -1404,7 +1404,7 @@ td {
 }
 @media (max-width: 1200px) {
   .content {
-    padding: 26px 24px 0;
+    padding: 24px;
   }
   .metric-grid {
     gap: 12px;
@@ -1512,7 +1512,7 @@ td {
     display: none;
   }
   .content {
-    padding: 24px 16px 0;
+    padding: 16px;
   }
   .page-head {
     margin-bottom: 22px;
