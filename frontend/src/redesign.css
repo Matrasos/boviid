@@ -310,8 +310,7 @@ textarea {
   flex-direction: column;
   flex-shrink: 0;
   gap: 4px;
-  margin-bottom: 25px;
-  transition: margin-bottom 280ms ease;
+  margin-bottom: 4px;
 }
 .sidebar-controls .sidebar-action {
   width: 100%;
@@ -331,16 +330,6 @@ textarea {
     max-width 280ms cubic-bezier(0.2, 0, 0, 1),
     opacity 160ms ease,
     transform 280ms ease;
-}
-.desktop-sidebar .nav-caption {
-  max-height: 20px;
-  overflow: hidden;
-  white-space: nowrap;
-  opacity: 1;
-  transition:
-    max-height 280ms cubic-bezier(0.2, 0, 0, 1),
-    margin-bottom 280ms ease,
-    opacity 160ms ease;
 }
 .desktop-sidebar nav a,
 .sidebar-controls .sidebar-action {
@@ -363,22 +352,8 @@ textarea {
   flex: 1;
   min-height: 0;
   flex-direction: column;
-  gap: 25px;
-  overflow-y: auto;
-  transition: gap 280ms ease;
-}
-.nav-group {
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
   gap: 4px;
-}
-.nav-caption {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0;
-  font-weight: 500;
-  padding-inline: 12px;
+  overflow-y: auto;
 }
 .sidebar nav a,
 .mobile-sidebar nav a,
@@ -390,7 +365,9 @@ textarea {
   color: var(--muted-foreground);
   font-size: 13px;
   border-radius: 9px;
-  min-height: 42px;
+  height: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
   white-space: nowrap;
 }
 .sidebar nav a svg,
@@ -505,11 +482,6 @@ textarea {
   opacity: 0;
   transform: translateX(-6px);
 }
-.sidebar-compact .desktop-sidebar .nav-caption {
-  max-height: 0;
-  margin-bottom: 0;
-  opacity: 0;
-}
 .sidebar-compact .desktop-sidebar .user .nav-label {
   display: none;
 }
@@ -519,10 +491,6 @@ textarea {
 }
 .sidebar-compact .sidebar-controls {
   justify-content: center;
-  margin-bottom: 0;
-}
-.sidebar-compact .desktop-sidebar nav {
-  gap: 0;
 }
 .sidebar-compact .desktop-sidebar nav a,
 .sidebar-compact .desktop-sidebar .sidebar-action {

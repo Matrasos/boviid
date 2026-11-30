@@ -67,14 +67,6 @@ export const navAccess: Record<string, string> = {
   audit: "audit.view",
   imports: "imports.manage",
 };
-const groups = [
-  {
-    title: "Хозяйство",
-    keys: ["overview", "animals", "operations", "events", "holds"],
-  },
-  { title: "Управление", keys: ["issues", "staff", "audit", "imports"] },
-];
-
 function SearchPalette({ user, close }: { user: User; close: () => void }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Animal[]>([]);
@@ -245,7 +237,6 @@ export function AppShell({
         <span className="nav-label">Стадо</span>
       </a>
       <div className="sidebar-controls">
-        <div className="nav-caption">Навигация</div>
         {desktop && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -298,36 +289,24 @@ export function AppShell({
         id={desktop ? "desktop-navigation" : undefined}
         aria-label="Основная навигация"
       >
-        {groups.map((group) => {
-          const links = nav.filter(
-            ([key]) => group.keys.includes(key) && can(user, navAccess[key]),
-          );
-          return (
-            links.length > 0 && (
-              <div className="nav-group" key={group.title}>
-                <div className="nav-caption">{group.title}</div>
-                {links.map(([key, text, Icon]) => (
-                  <Tooltip key={key}>
-                    <TooltipTrigger asChild>
-                      <a
-                        href={"#" + key}
-                        className={section === key ? "active" : ""}
-                        aria-current={section === key ? "page" : undefined}
-                        aria-label={text}
-                      >
-                        <Icon size={19} />
-                        <span className="nav-label">{text}</span>
-                      </a>
-                    </TooltipTrigger>
-                    {compact && (
-                      <TooltipContent side="right">{text}</TooltipContent>
-                    )}
-                  </Tooltip>
-                ))}
-              </div>
-            )
-          );
-        })}
+        {nav
+          .filter(([key]) => can(user, navAccess[key]))
+          .map(([key, text, Icon]) => (
+            <Tooltip key={key}>
+              <TooltipTrigger asChild>
+                <a
+                  href={"#" + key}
+                  className={section === key ? "active" : ""}
+                  aria-current={section === key ? "page" : undefined}
+                  aria-label={text}
+                >
+                  <Icon size={19} />
+                  <span className="nav-label">{text}</span>
+                </a>
+              </TooltipTrigger>
+              {compact && <TooltipContent side="right">{text}</TooltipContent>}
+            </Tooltip>
+          ))}
       </nav>
       <div className="sidebar-bottom">
         <ThemeTabs compact={compact} />
