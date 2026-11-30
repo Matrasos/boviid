@@ -867,6 +867,7 @@ class AuditLog(APIView):
             qs = qs.filter(
                 Q(user__username__icontains=q)
                 | Q(user__first_name__icontains=q)
+                | Q(user__last_name__icontains=q)
                 | Q(animal__inj__icontains=q)
                 | Q(animal__inventory__icontains=q)
             )
@@ -893,6 +894,7 @@ class AuditLog(APIView):
                     if x.animal
                     else None,
                     "username": x.user.username if x.user else "Система",
+                    "full_name": x.user.get_full_name().strip() if x.user else "Система",
                     "created_at": x.created_at,
                     "details": x.details,
                     "animal_id": str(x.animal_id) if x.animal_id else None,

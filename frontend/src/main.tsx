@@ -82,6 +82,7 @@ import "./theme.css";
 import "./style.css";
 import "./workflow.css";
 import "./redesign.css";
+import "./audit.css";
 import { AppShell, nav, navAccess } from "@/components/app-shell";
 import type { DashboardData } from "@/components/dashboard-view";
 const DashboardView = React.lazy(() =>
@@ -110,6 +111,7 @@ import {
 } from "./event-controls";
 import type { CalfDraft } from "./event-controls";
 import { StaffPage } from "./management";
+import { AuditLog } from "./audit-log";
 import { OperationsPage, TaskForm } from "./operations";
 import {
   AnimalPicker,
@@ -2395,93 +2397,6 @@ function HoldForm({
     </Modal>
   );
 }
-function AuditLog() {
-  const [n, setN] = useState(1),
-    [q, setQ] = useState(""),
-    [action, setAction] = useState(""),
-    [from, setFrom] = useState(""),
-    [to, setTo] = useState("");
-  const { data, error, loading } = useData<Page<any>>(
-    "/audit/?" + new URLSearchParams({ page: String(n), q, action, from, to }),
-  );
-  return (
-    <>
-      <PageHeader title="История действий" />
-      <section className="panel">
-        <div className="filters">
-          <Input
-            aria-label="Поиск по сотруднику или бирке"
-            placeholder="Сотрудник или бирка"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setN(1);
-            }}
-          />
-          <AppSelect
-            aria-label="Действие"
-            value={action}
-            onValueChange={(value) => {
-              setAction(value);
-              setN(1);
-            }}
-          >
-            <AppSelectOption value="">Все действия</AppSelectOption>
-            {Object.entries(actionLabels).map(([k, v]) => (
-              <AppSelectOption key={k} value={k}>
-                {v}
-              </AppSelectOption>
-            ))}
-          </AppSelect>
-          <DatePicker
-            aria-label="С даты"
-            value={from}
-            onValueChange={(value) => {
-              setFrom(value);
-              setN(1);
-            }}
-          />
-          <DatePicker
-            aria-label="По дату"
-            value={to}
-            onValueChange={(value) => {
-              setTo(value);
-              setN(1);
-            }}
-          />
-        </div>
-        <ErrorBox text={error} />
-        {loading ? (
-          <Loading />
-        ) : data?.results.length ? (
-          <>
-            {data.results.map((x) => (
-              <div className="audit-item" key={x.id}>
-                <div className="inline">
-                  <Badge>{x.username}</Badge>
-                  <strong>{actionLabels[x.action] || x.action}</strong>
-                  <span className="muted">
-                    {new Date(x.created_at).toLocaleString("ru-RU")}
-                  </span>
-                </div>
-                {x.animal_id && (
-                  <a href={"#animals/" + x.animal_id} className="text-btn">
-                    Паспорт: {x.animal_label || x.animal_id}
-                  </a>
-                )}
-                <AuditDetails details={x.details} />
-              </div>
-            ))}
-          </>
-        ) : (
-          <Empty text="Изменений ещё нет" />
-        )}
-        {data && <Pager data={data} onChange={setN} loading={loading} />}
-      </section>
-    </>
-  );
-}
-
 function App() {
   const [user, setUser] = useState<User | null>(null),
     [ready, setReady] = useState(false),

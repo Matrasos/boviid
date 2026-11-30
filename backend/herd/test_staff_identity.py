@@ -97,3 +97,19 @@ class StaffIdentityTests(TestCase):
         self.assertEqual(response.data["assignee_id"], self.worker.pk)
         self.assertEqual(response.data["assignee"], "Иван Петров")
         self.assertEqual(self.c.get("/api/tasks/?q=Петров").data["count"], 1)
+
+    def test_audit_displays_actor_name_and_searches_separate_last_name(self):
+        entry = Audit.objects.create(user=self.worker, action="session.login")
+        Audit.objects.create(user=None, action="import.completed")
+        response = self.c.get("/api/audit/?q=Петров&action=session.login")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 1)
+        row = response.data["results"][0]
+        self.assertEqual(row["id"], entry.pk)
+        self.assertEqual(row["full_name"], "Иван Петров")
+        self.assertEqual(row["username"], "worker")
+        self.assertEqual(row["details"], {})
+        system = self.c.get("/api/audit/?action=import.completed").data["results"][0]
+        self.assertEqual(system["full_name"], "Система")
+        self.c.force_authenticate(self.worker)
+        self.assertEqual(self.c.get("/api/audit/").status_code, 403)
