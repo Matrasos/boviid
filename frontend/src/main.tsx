@@ -938,7 +938,7 @@ function AnimalForm({
           прежнее значение остаётся в истории и поиске.
         </p>
         <ErrorBox text={error} />
-        <div className="modal-actions">
+        <div className="modal-actions animal-form-actions">
           <Button secondary type="button" onClick={onClose}>
             Отмена
           </Button>
