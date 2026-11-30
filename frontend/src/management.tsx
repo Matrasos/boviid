@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { useState } from "react";
 import { UserPlus, ShieldCheck, Plus, Pencil } from "lucide-react";
 import { api, useData, message } from "./api";
@@ -175,7 +176,8 @@ function RightsMatrix({
 }
 
 export function StaffPage({ current }: { current: User }) {
-  const [rev, setRev] = useState(0),
+  const [activeTab, setActiveTab] = useState("staff"),
+    [rev, setRev] = useState(0),
     [employee, setEmployee] = useState<StaffUser | "new" | null>(null),
     [role, setRole] = useState<CustomRole | "new" | null>(null);
   const { data, error, loading } = useData<AccessData>("/staff/", rev);
@@ -187,22 +189,27 @@ export function StaffPage({ current }: { current: User }) {
   };
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">УПРАВЛЕНИЕ ХОЗЯЙСТВОМ</div>
-          <h1>Сотрудники и роли</h1>
-          <p>
-            Каждому сотруднику — нужные разделы и действия. Все изменения прав
-            сохраняются в журнале.
-          </p>
-        </div>
-      </div>
+      <PageHeader title="Сотрудники и роли">
+        {data &&
+          !loading &&
+          (activeTab === "staff" ? (
+            <Button onClick={() => setEmployee("new")}>
+              <UserPlus size={16} />
+              Добавить сотрудника
+            </Button>
+          ) : (
+            <Button onClick={() => setRole("new")}>
+              <Plus size={16} />
+              Создать роль
+            </Button>
+          ))}
+      </PageHeader>
       <ErrorMessage text={error} />
       {loading ? (
         <p role="status">Загружаем сотрудников…</p>
       ) : (
         data && (
-          <Tabs defaultValue="staff">
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList>
               <TabsTrigger value="staff">
                 Сотрудники · {data.users.length}
@@ -218,10 +225,6 @@ export function StaffPage({ current }: { current: User }) {
                       Отключённый сотрудник не может войти и работать с данными.
                     </p>
                   </div>
-                  <Button onClick={() => setEmployee("new")}>
-                    <UserPlus size={16} />
-                    Добавить сотрудника
-                  </Button>
                 </div>
                 <Table>
                   <TableHeader>
@@ -285,10 +288,6 @@ export function StaffPage({ current }: { current: User }) {
                       Дополнительно можно создать свои.
                     </p>
                   </div>
-                  <Button onClick={() => setRole("new")}>
-                    <Plus size={16} />
-                    Создать роль
-                  </Button>
                 </div>
                 <div className="role-list">
                   {Object.entries(data.roles).map(([key, name]) => {

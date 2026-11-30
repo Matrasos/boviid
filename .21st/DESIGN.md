@@ -39,3 +39,5 @@ No application top header or breadcrumb bar. Group «Навигация» contai
 Sidebar spacing: no visible Ctrl+K badge. All group captions sit 4px above their first row. In the collapsed rail, all action and navigation rows are 44px high with a uniform 4px gap, including across group boundaries; preserve collapse animation and the keyboard shortcut.
 
 Keep a 32px gap below the sidebar brand before navigation, in expanded, collapsed and mobile layouts.
+
+All application pages use PageHeader: a plain title on the left, contextual actions and status/count information on the right, no eyebrow or descriptive subtitle. The animal registry count is a small 14px badge beside the title. On narrow screens actions wrap below. Keep explanatory content inside sections and dialogs.

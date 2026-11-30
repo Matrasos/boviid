@@ -14,17 +14,40 @@ h2 {
   letter-spacing: -0.35px;
 }
 .page-head {
-  align-items: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
   margin-bottom: 28px;
 }
-.page-head p {
-  font-size: 14px;
-  max-width: 720px;
+.page-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
-.page-head .eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.2px;
-  margin-bottom: 9px;
+.page-title h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.page-title-count {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+.page-head > .page-actions {
+  justify-content: flex-end;
+  max-width: 100%;
+  margin-left: auto;
 }
 .panel {
   border-radius: 18px;
@@ -1518,8 +1541,13 @@ td {
     margin-bottom: 22px;
     gap: 16px;
   }
-  .page-head p {
-    font-size: 13px;
+  .page-title {
+    flex-basis: 100%;
+  }
+  .page-head > .page-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
   }
   .page-head h1 {
     font-size: 27px;
@@ -1527,11 +1555,6 @@ td {
   .today-chip {
     font-size: 11px;
     padding: 8px 10px;
-  }
-  .dashboard-view .page-head {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
   }
   .metric-card {
     padding: 16px;

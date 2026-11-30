@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { BrandMark } from "@/components/brand-mark";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -652,30 +653,22 @@ function Animals({ user }: { user: User }) {
     refs = useData<any>("/references/", rev).data;
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">УЧЁТ / РЕЕСТР</div>
-          <h1>
-            Животные{" "}
-            <span className="count">{data ? num(data.count) : "…"}</span>
-          </h1>
-          <p>
-            Поиск по бирке (ИНЖ), инвентарному номеру, кличке и прежним номерам.
-          </p>
-        </div>
-        <div className="actions">
-          {can(user, "export") && (
-            <a className="button secondary" href={"/api/export/?" + params}>
-              <Download size={17} /> CSV
-            </a>
-          )}
-          {can(user, "animals.create") && (
-            <Button onClick={() => setCreate(true)}>
-              <Plus size={18} /> Новая карточка
-            </Button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title="Животные"
+        count={data ? num(data.count) : "…"}
+        countLabel="Карточек"
+      >
+        {can(user, "export") && (
+          <a className="button secondary" href={"/api/export/?" + params}>
+            <Download size={17} /> CSV
+          </a>
+        )}
+        {can(user, "animals.create") && (
+          <Button onClick={() => setCreate(true)}>
+            <Plus size={18} /> Новая карточка
+          </Button>
+        )}
+      </PageHeader>
       <section className="panel no-pad registry-panel">
         <div className="registry-toolbar">
           <div>
@@ -1510,83 +1503,80 @@ function AnimalPage({ id, user }: { id: string; user: User }) {
       >
         <ArrowLeft size={16} /> Реестр животных
       </UiButton>
-      <div className="page-head passport-page-head">
-        <div>
-          <div className="eyebrow">Цифровой паспорт</div>
-          <h1>{a.name || a.inj || "Животное без бирки"}</h1>
-          <div className="inline">
-            <Badge
-              tone={a.status.toLowerCase() === "в стаде" ? "green" : "neutral"}
-            >
-              {a.status}
-            </Badge>
-            {a.needs_review && (
-              <Badge tone="amber">Проверить идентификацию</Badge>
-            )}
-          </div>
-        </div>
-        <div className="actions">
-          {user.write_kinds.length > 0 && (
-            <Button onClick={() => setEvent(true)}>
-              <Plus size={18} />
-              Добавить событие
-            </Button>
+      <PageHeader
+        className="passport-page-head"
+        title={a.name || a.inj || "Животное без бирки"}
+      >
+        <div className="inline">
+          <Badge
+            tone={a.status.toLowerCase() === "в стаде" ? "green" : "neutral"}
+          >
+            {a.status}
+          </Badge>
+          {a.needs_review && (
+            <Badge tone="amber">Проверить идентификацию</Badge>
           )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <UiButton variant="outline" aria-label="Действия с паспортом">
-                <MoreHorizontal size={18} />
-                Действия
-              </UiButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-60">
-              {can(user, "animals.edit") && (
-                <DropdownMenuItem onSelect={() => setEdit(true)}>
-                  <Pencil size={16} />
-                  Исправить карточку
-                </DropdownMenuItem>
-              )}
-              {can(user, "tasks.manage") && (
-                <DropdownMenuItem onSelect={() => setPlanning(true)}>
-                  <CalendarDays size={16} />
-                  Запланировать задачу
-                </DropdownMenuItem>
-              )}
-              {can(user, "tasks.view") && (
-                <DropdownMenuItem
-                  onSelect={() => go(`operations?animal=${a.id}`)}
-                >
-                  <ClipboardList size={16} />
-                  Задачи животного
-                </DropdownMenuItem>
-              )}
-              {can(user, "passport.export") && (
-                <DropdownMenuItem
-                  onSelect={() =>
-                    window.open(
-                      `/api/animals/${a.id}/report/`,
-                      "_blank",
-                      "noopener,noreferrer",
-                    )
-                  }
-                >
-                  <Printer size={16} />
-                  Печатать паспорт
-                </DropdownMenuItem>
-              )}
-              {can(user, "issues.flag") && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => setReport(true)}>
-                    <ShieldAlert size={16} />
-                    Отметить проблему
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
-      </div>
+        {user.write_kinds.length > 0 && (
+          <Button onClick={() => setEvent(true)}>
+            <Plus size={18} />
+            Добавить событие
+          </Button>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <UiButton variant="outline" aria-label="Действия с паспортом">
+              <MoreHorizontal size={18} />
+              Действия
+            </UiButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-60">
+            {can(user, "animals.edit") && (
+              <DropdownMenuItem onSelect={() => setEdit(true)}>
+                <Pencil size={16} />
+                Исправить карточку
+              </DropdownMenuItem>
+            )}
+            {can(user, "tasks.manage") && (
+              <DropdownMenuItem onSelect={() => setPlanning(true)}>
+                <CalendarDays size={16} />
+                Запланировать задачу
+              </DropdownMenuItem>
+            )}
+            {can(user, "tasks.view") && (
+              <DropdownMenuItem
+                onSelect={() => go(`operations?animal=${a.id}`)}
+              >
+                <ClipboardList size={16} />
+                Задачи животного
+              </DropdownMenuItem>
+            )}
+            {can(user, "passport.export") && (
+              <DropdownMenuItem
+                onSelect={() =>
+                  window.open(
+                    `/api/animals/${a.id}/report/`,
+                    "_blank",
+                    "noopener,noreferrer",
+                  )
+                }
+              >
+                <Printer size={16} />
+                Печатать паспорт
+              </DropdownMenuItem>
+            )}
+            {can(user, "issues.flag") && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setReport(true)}>
+                  <ShieldAlert size={16} />
+                  Отметить проблему
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </PageHeader>
       <PassportIdentity animal={a} />
       {a.issues.length > 0 && (
         <div className="notice">
@@ -1873,16 +1863,9 @@ function Issues({
   );
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">КАЧЕСТВО УЧЁТА</div>
-          <h1>Проверка данных</h1>
-          <p>
-            Ни одна спорная запись не потеряна. Здесь можно уточнить её связь.
-          </p>
-        </div>
+      <PageHeader title="Проверка данных">
         <Badge tone="amber">{data ? num(data.count) : "…"} замечаний</Badge>
-      </div>
+      </PageHeader>
       <div className="notice">
         Сотрудники отмечают вопросы к данным и дополняют паспорта. Главный
         администратор сравнивает карточки, подтверждает объединение или
@@ -1998,13 +1981,7 @@ function Imports({ user }: { user: User }) {
   }
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">ИСТОЧНИКИ / МИГРАЦИЯ</div>
-          <h1>Импорт Excel</h1>
-          <p>Девять таблиц из кейса превращаются в общую историю стада.</p>
-        </div>
-      </div>
+      <PageHeader title="Импорт Excel" />
       <div className="grid-two">
         <section className="panel">
           <FileSpreadsheet className="large-icon" size={35} />
@@ -2138,13 +2115,7 @@ function Holds({ user }: { user: User }) {
   };
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">ВЕТЕРИНАРНЫЙ КОНТРОЛЬ</div>
-          <h1>Ограничения по молоку</h1>
-          <p>От фактической последней дозы — до подтверждения ветврача.</p>
-        </div>
-      </div>
+      <PageHeader title="Ограничения по молоку" />
       <div className="notice">
         <Milk size={20} />
         <span>
@@ -2308,13 +2279,7 @@ function AuditLog() {
   );
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">ПРОЗРАЧНОСТЬ УЧЁТА</div>
-          <h1>История действий</h1>
-          <p>Кто, когда и на каком основании изменил данные.</p>
-        </div>
-      </div>
+      <PageHeader title="История действий" />
       <section className="panel">
         <div className="filters">
           <Input
@@ -2472,16 +2437,11 @@ function App() {
         )
       ) : section === "events" ? (
         <>
-          <div className="page-head">
-            <div>
-              <div className="eyebrow">УЧЁТ / СОБЫТИЯ</div>
-              <h1>Журнал событий</h1>
-              <p>Для новой записи откройте паспорт нужного животного.</p>
-            </div>
+          <PageHeader title="Журнал событий">
             <Button onClick={() => go("animals")}>
               Выбрать животное <ArrowRight size={17} />
             </Button>
-          </div>
+          </PageHeader>
           <section className="panel">
             <EventList user={user} />
           </section>

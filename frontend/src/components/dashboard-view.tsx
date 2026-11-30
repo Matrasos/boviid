@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { useState, type ReactNode } from "react";
 import {
   ArrowUpRight,
@@ -172,10 +173,7 @@ export function DashboardView({
   ];
   return (
     <div className="dashboard-view">
-      <div className="page-head">
-        <div>
-          <h1>Рабочий стол</h1>
-        </div>
+      <PageHeader title="Рабочий стол">
         <span className="today-chip">
           <CalendarDays size={16} />
           {new Date().toLocaleDateString("ru-RU", {
@@ -185,7 +183,7 @@ export function DashboardView({
             year: "numeric",
           })}
         </span>
-      </div>
+      </PageHeader>
       <div className="metric-grid">
         {sections.map((s) => (
           <Card

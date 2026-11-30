@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -422,7 +423,15 @@ function TaskAction({
     </Window>
   );
 }
-function TaskList({ user }: { user: User }) {
+function TaskList({
+  user,
+  creating,
+  setCreating,
+}: {
+  user: User;
+  creating: boolean;
+  setCreating: (value: boolean) => void;
+}) {
   const [page, setPage] = useState(1),
     [q, setQ] = useState(""),
     [status, setStatus] = useState("active"),
@@ -433,8 +442,7 @@ function TaskList({ user }: { user: User }) {
     [due, setDue] = useState(""),
     [selected, setSelected] = useState<{ task: Task; action: string } | null>(
       null,
-    ),
-    [creating, setCreating] = useState(false);
+    );
   const animal =
     new URLSearchParams(location.hash.split("?")[1] || "").get("animal") || "";
   const { data, error, loading } = useData<
@@ -465,12 +473,6 @@ function TaskList({ user }: { user: User }) {
           <h2>Работа на сегодня и ближайшие дни</h2>
           <p>У каждой задачи есть срок, ответственный и результат.</p>
         </div>
-        {manager && (
-          <Button onClick={() => setCreating(true)}>
-            <Plus size={16} />
-            Новая задача
-          </Button>
-        )}
       </div>
       {data && (
         <div className="operations-stats">
@@ -959,18 +961,19 @@ function RulePanel() {
   );
 }
 export function OperationsPage({ user }: { user: User }) {
+  const [activeTab, setActiveTab] = useState("tasks"),
+    [creating, setCreating] = useState(false);
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">ХОЗЯЙСТВО / ОРГАНИЗАЦИЯ РАБОТЫ</div>
-          <h1>План и контроль</h1>
-          <p>
-            Из замеченной проблемы — в понятную задачу конкретному сотруднику.
-          </p>
-        </div>
-      </div>
-      <Tabs defaultValue="tasks">
+      <PageHeader title="План и контроль">
+        {activeTab === "tasks" && can(user, "tasks.manage") && (
+          <Button onClick={() => setCreating(true)}>
+            <Plus size={16} />
+            Новая задача
+          </Button>
+        )}
+      </PageHeader>
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="operations-tabs justify-start">
           <TabsTrigger value="tasks">План работ</TabsTrigger>
           {can(user, "insights.view") && (
@@ -985,7 +988,11 @@ export function OperationsPage({ user }: { user: User }) {
         </TabsList>
         <section className="panel">
           <TabsContent value="tasks">
-            <TaskList user={user} />
+            <TaskList
+              user={user}
+              creating={creating}
+              setCreating={setCreating}
+            />
           </TabsContent>
           <TabsContent value="reproduction">
             <ControlList section="reproduction" user={user} />
