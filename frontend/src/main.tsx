@@ -33,6 +33,9 @@ import {
   Truck,
   Baby,
   Dna,
+  History,
+  Ban,
+  RotateCcw,
 } from "lucide-react";
 import { api, post, useData, message, fmt, day, num, today } from "./api";
 import type {
@@ -47,6 +50,7 @@ import type {
 } from "./types";
 import { Button as UiButton } from "@/components/ui/button";
 import { Badge as UiBadge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/date-picker";
 import { Label } from "@/components/ui/label";
@@ -998,25 +1002,20 @@ function EventActions({ event: e, user }: { event: Event; user: User }) {
   }
   return (
     <>
-      <div className="event-actions">
-        <UiButton
-          variant="ghost"
-          size="sm"
-          onClick={() => setAction("versions")}
-        >
-          Изменения записи
+      <div className="modal-actions event-actions">
+        <UiButton variant="outline" onClick={() => setAction("versions")}>
+          <History size={16} />
+          История изменений
         </UiButton>
         {writes && can(user, "events.edit") && !e.voided_at && (
-          <UiButton variant="outline" size="sm" onClick={edit}>
+          <UiButton variant="outline" onClick={edit}>
+            <Pencil size={16} />
             Исправить событие
           </UiButton>
         )}
         {writes && can(user, "events.void") && (
-          <UiButton
-            variant="ghost"
-            size="sm"
-            onClick={() => setAction("status")}
-          >
+          <UiButton variant="outline" onClick={() => setAction("status")}>
+            {e.voided_at ? <RotateCcw size={16} /> : <Ban size={16} />}
             {e.voided_at ? "Восстановить" : "Аннулировать"}
           </UiButton>
         )}
@@ -1025,11 +1024,8 @@ function EventActions({ event: e, user }: { event: Event; user: User }) {
           !e.voided_at &&
           !e.calves?.length &&
           can(user, "calves.create") && (
-            <UiButton
-              variant="outline"
-              size="sm"
-              onClick={() => setAction("calves")}
-            >
+            <UiButton variant="outline" onClick={() => setAction("calves")}>
+              <Baby size={16} />
               Зарегистрировать телят
             </UiButton>
           )}
@@ -1058,113 +1054,277 @@ function EventActions({ event: e, user }: { event: Event; user: User }) {
 }
 function EventRows({ events, user }: { events: Event[]; user: User }) {
   const [open, setOpen] = useState<string | null>(null);
+  const detailsTrigger = useRef<HTMLButtonElement | null>(null);
+  const selected = events.find((e) => e.id === open);
   if (!events.length) return <Empty text="Событий по этому фильтру нет" />;
   return (
-    <div className="event-list">
-      {events.map((e) => (
-        <div className="event-row" key={e.id}>
-          <div className={"event-dot " + e.kind}>
-            {React.createElement(
-              (
-                {
-                  milk: Milk,
-                  treatment: Stethoscope,
-                  vet: Syringe,
-                  movement: Truck,
-                  departure: ArrowUpRight,
-                  calving: Baby,
-                  insemination: Dna,
-                } as Record<string, typeof CalendarDays>
-              )[e.kind] || CalendarDays,
-              { size: 17 },
-            )}
-          </div>
-          <div className="event-body">
-            <div className="event-title">
-              <strong>{kinds[e.kind]}</strong>
-              {e.voided_at && <Badge>Аннулировано</Badge>}
-              {e.version > 1 && (
-                <span className="small muted">Версия {e.version}</span>
-              )}
-              <span>{day(e.date)}</span>
-            </div>
-            <p>
-              {Object.entries(e.payload)
-                .filter(
-                  ([k, v]) =>
-                    !["calf_id"].includes(k) && v !== null && v !== "",
-                )
-                .slice(0, 3)
-                .map(([k, v]) => `${labels[k] || k}: ${fmt(v)}`)
-                .join(" · ")}
-            </p>
-            <div className="event-meta">
-              <span>
-                {e.source_sheet
-                  ? `${e.source_sheet} · строка ${e.source_row}`
-                  : e.author}
-              </span>
-              {!e.animal_id && <Badge tone="amber">Связь не определена</Badge>}
-              <UiButton
-                variant="link"
-                className="text-btn h-auto px-0 py-1 text-xs"
-                onClick={() => setOpen(open === e.id ? null : e.id)}
+    <>
+      <div className="event-list">
+        {events.map((e) => (
+          <Card
+            className="event-card"
+            key={e.id}
+            role="article"
+            aria-labelledby={`event-title-${e.id}`}
+          >
+            <CardContent className="event-card-content">
+              <div
+                className={"event-dot event-card-icon " + e.kind}
+                aria-hidden="true"
               >
-                {open === e.id ? "Свернуть" : "Подробности и действия"}
-              </UiButton>
-              {e.animal_id && (
-                <UiButton
-                  variant="link"
-                  className="text-btn h-auto px-0 py-1 text-xs"
-                  onClick={() => go("animals/" + e.animal_id)}
-                >
-                  {e.animal_label || "Паспорт"} <ArrowUpRight size={13} />
-                </UiButton>
-              )}
-            </div>
-            {e.voided_at && <p className="notice">Причина: {e.void_reason}</p>}
-            {!!e.calves?.length && (
-              <div className="inline">
-                Телята:{" "}
-                {e.calves.map((c) => (
-                  <a key={c.id} href={"#animals/" + c.id} className="text-btn">
-                    {c.inj || c.inventory}
-                  </a>
-                ))}
-              </div>
-            )}
-            {open === e.id && <EventActions event={e} user={user} />}
-            {open === e.id && (
-              <div className="event-details">
-                <dl>
-                  {Object.entries(e.payload)
-                    .filter(([k]) => k !== "calf_id")
-                    .map(([k, v]) => (
-                      <div key={k}>
-                        <dt>{labels[k] || k}</dt>
-                        <dd>{fmt(v)}</dd>
-                      </div>
-                    ))}
-                </dl>
-                {Object.keys(e.raw).length > 0 && (
-                  <details>
-                    <summary>Исходная строка Excel</summary>
-                    <dl>
-                      {Object.entries(e.raw).map(([k, v]) => (
-                        <div key={k}>
-                          <dt>{k}</dt>
-                          <dd>{fmt(v)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </details>
+                {React.createElement(
+                  (
+                    {
+                      milk: Milk,
+                      treatment: Stethoscope,
+                      vet: Syringe,
+                      movement: Truck,
+                      departure: ArrowUpRight,
+                      calving: Baby,
+                      insemination: Dna,
+                    } as Record<string, typeof CalendarDays>
+                  )[e.kind] || CalendarDays,
+                  { size: 17 },
                 )}
               </div>
-            )}
-          </div>
+              <div className="event-card-heading">
+                <div className="event-card-title">
+                  <h3 id={`event-title-${e.id}`}>
+                    {kinds[e.kind] || "Событие"}
+                  </h3>
+                  {e.voided_at && <Badge>Аннулировано</Badge>}
+                </div>
+                <div className="event-card-context">
+                  <span className="event-card-date">
+                    <CalendarDays size={14} aria-hidden="true" />
+                    <time dateTime={e.date}>{day(e.date)}</time>
+                  </span>
+                  <EventAnimalLink event={e} user={user} />
+                </div>
+              </div>
+              <dl className="event-card-metrics">
+                {eventSummary(e).map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{metricLabels[key] || labels[key] || key}</dt>
+                    <dd>
+                      {eventValue(key, value)}
+                      {metricUnits[key] && ` ${metricUnits[key]}`}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <UiButton
+                variant="outline"
+                className="event-card-open"
+                aria-label={`Подробности: ${kinds[e.kind]}, ${day(e.date)}, ${e.animal_label || "без связи с животным"}`}
+                onClick={(event) => {
+                  detailsTrigger.current = event.currentTarget;
+                  setOpen(e.id);
+                }}
+              >
+                Подробности <ChevronRight size={16} />
+              </UiButton>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      {selected && (
+        <EventDetails
+          event={selected}
+          user={user}
+          onClose={() => setOpen(null)}
+          onCloseAutoFocus={(event) => {
+            if (detailsTrigger.current?.isConnected) {
+              event.preventDefault();
+              detailsTrigger.current.focus();
+            }
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+const summaryFields: Record<string, string[]> = {
+  milk: ["milk_kg", "fat", "protein", "scc", "dim"],
+  treatment: ["diagnosis", "drug", "dose", "withdrawal_days"],
+  vet: ["procedure", "result", "vet"],
+  movement: ["from_group", "to_group", "reason"],
+  departure: ["departure_type", "reason", "act"],
+  calving: ["lactation", "course", "calf_sex", "weight"],
+  insemination: ["bull", "technician", "ultrasound_result"],
+};
+const metricLabels: Record<string, string> = {
+  milk_kg: "Удой",
+  fat: "Жир",
+  protein: "Белок",
+  scc: "Соматические клетки",
+  weight: "Вес",
+  course_days: "Курс",
+  withdrawal_days: "Ожидание по молоку",
+};
+const metricUnits: Record<string, string> = {
+  milk_kg: "кг/сут.",
+  fat: "%",
+  protein: "%",
+  scc: "тыс./мл",
+  weight: "кг",
+  course_days: "дн.",
+  withdrawal_days: "дн.",
+};
+function eventSummary(e: Event) {
+  return [
+    ...new Set([...(summaryFields[e.kind] || []), ...Object.keys(e.payload)]),
+  ]
+    .filter(
+      (key) =>
+        key !== "calf_id" &&
+        e.payload[key] !== undefined &&
+        e.payload[key] !== null &&
+        e.payload[key] !== "",
+    )
+    .slice(0, 4)
+    .map((key) => [key, e.payload[key]] as const);
+}
+function eventValue(key: string, value: unknown) {
+  if (key === "ultrasound_date" && typeof value === "string") return day(value);
+  if (typeof value === "number")
+    return value.toLocaleString("ru-RU", { maximumFractionDigits: 20 });
+  if (typeof value === "boolean") return value ? "Да" : "Нет";
+  return fmt(value);
+}
+function EventAnimalLink({
+  event: e,
+  user,
+  onNavigate,
+}: {
+  event: Event;
+  user: User;
+  onNavigate?: () => void;
+}) {
+  if (!e.animal_id) return <Badge tone="amber">Связь не определена</Badge>;
+  const text = `Животное ${e.animal_label || "без номера"}`;
+  return can(user, "animals.view") ? (
+    <a
+      className="event-animal-link"
+      href={`#animals/${e.animal_id}`}
+      onClick={onNavigate}
+    >
+      <Tag size={14} aria-hidden="true" />
+      {text}
+      <ArrowUpRight size={13} aria-hidden="true" />
+    </a>
+  ) : (
+    <span>{text}</span>
+  );
+}
+function EventDetails({
+  event: e,
+  user,
+  onClose,
+  onCloseAutoFocus,
+}: {
+  event: Event;
+  user: User;
+  onClose: () => void;
+  onCloseAutoFocus: React.ComponentProps<
+    typeof DialogContent
+  >["onCloseAutoFocus"];
+}) {
+  return (
+    <Window
+      title={kinds[e.kind] || "Событие"}
+      description={`Событие от ${day(e.date)} · версия ${e.version}`}
+      onClose={onClose}
+      onCloseAutoFocus={onCloseAutoFocus}
+    >
+      <div className="event-detail-content">
+        <div className="event-detail-context">
+          <EventAnimalLink event={e} user={user} onNavigate={onClose} />
+          {e.voided_at && <Badge>Аннулировано</Badge>}
         </div>
-      ))}
-    </div>
+        {e.voided_at && (
+          <p className="notice">Причина аннулирования: {e.void_reason}</p>
+        )}
+        <section>
+          <h3>Данные события</h3>
+          {Object.keys(e.payload).some((key) => key !== "calf_id") ? (
+            <dl className="event-detail-fields">
+              {Object.entries(e.payload)
+                .filter(([key]) => key !== "calf_id")
+                .map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{labels[key] || key}</dt>
+                    <dd>{eventValue(key, value)}</dd>
+                  </div>
+                ))}
+            </dl>
+          ) : (
+            <p className="muted">Дополнительные данные не указаны.</p>
+          )}
+        </section>
+        {!!e.calves?.length && (
+          <section>
+            <h3>Паспорта телят</h3>
+            <div className="event-detail-calves">
+              {e.calves.map((calf) => (
+                <a
+                  key={calf.id}
+                  className="event-animal-link"
+                  href={`#animals/${calf.id}`}
+                  onClick={onClose}
+                >
+                  <Baby size={16} />
+                  {calf.inj || `Инв. № ${calf.inventory}`}
+                  <ArrowUpRight size={14} />
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+        <section>
+          <h3>Об этой записи</h3>
+          <dl className="event-detail-fields">
+            <div>
+              <dt>Источник</dt>
+              <dd>
+                {e.source_sheet
+                  ? `${e.source_sheet}${e.source_row ? ` · строка ${num(e.source_row)}` : ""}`
+                  : "Внесено в приложении"}
+              </dd>
+            </div>
+            <div>
+              <dt>Автор</dt>
+              <dd>{e.author || "—"}</dd>
+            </div>
+            {e.updated_by && (
+              <div>
+                <dt>Последнее изменение</dt>
+                <dd>{e.updated_by}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+        {Object.keys(e.raw).length > 0 && (
+          <details className="event-source-details">
+            <summary>
+              <FileSpreadsheet size={16} />
+              Исходная строка Excel
+              <ChevronRight size={16} className="event-source-chevron" />
+            </summary>
+            <dl className="event-detail-fields">
+              {Object.entries(e.raw).map(([key, value]) => (
+                <div key={key}>
+                  <dt>{key}</dt>
+                  <dd>{fmt(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
+        <EventActions event={e} user={user} />
+      </div>
+    </Window>
   );
 }
 function EventList({

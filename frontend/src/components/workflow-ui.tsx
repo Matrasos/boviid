@@ -18,15 +18,22 @@ export function Window({
   description,
   children,
   onClose,
+  onCloseAutoFocus,
 }: {
   title: string;
   description: string;
   children: ReactNode;
   onClose: () => void;
+  onCloseAutoFocus?: React.ComponentProps<
+    typeof DialogContent
+  >["onCloseAutoFocus"];
 }) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="workflow-dialog sm:max-w-3xl">
+      <DialogContent
+        className="workflow-dialog sm:max-w-3xl"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
