@@ -21,7 +21,7 @@ h2 {
 }
 .page-title {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
   gap: 10px;
   min-width: 0;
@@ -33,10 +33,6 @@ h2 {
 }
 .page-title-count {
   flex-shrink: 0;
-  padding: 2px 7px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--secondary);
   color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
