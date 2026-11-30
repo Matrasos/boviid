@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/date-picker";
-import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/field-label";
 import type { User } from "@/types";
 
 export const can = (user: User, right: string) =>
@@ -58,7 +58,7 @@ export function TextField({
 } & Omit<React.ComponentProps<typeof Input>, "onChange">) {
   return (
     <div className="field">
-      <Label htmlFor={name}>{label}</Label>
+      <FieldLabel htmlFor={name} label={label} required={props.required} />
       {type === "date" || type === "datetime-local" ? (
         <DatePicker
           {...props}

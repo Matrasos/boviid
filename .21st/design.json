@@ -94,7 +94,8 @@
     "Animal tables have a visible «Проверка данных» header and textual «Нужна проверка» mark, followed by a «Паспорт» column with an explicit arrow link. Clicking a non-interactive part of the row opens the same passport; preserve text selection, modifier-clicks and native keyboard/link behavior. Keep table semantics and use hover/focus-within row emphasis.",
     "Use official shadcn Pagination for shared list paging: record count at left, outlined current page, numbered pages with ellipses, previous/next controls at right. Use native buttons for local state, disable boundaries/loading, retain keyboard focus after page loads, and reduce adjacent numbers on small screens.",
     "Passport header actions share the same shadcn Button size. Herd status and the conditional identity-review badge belong inside the blue identity card, below its identifiers, with spacing and wrapping. Registry review filter uses the same shadcn Select as adjacent filters: «Все записи» / «Нужна проверка»; preserve deep links and pagination reset.",
-    "User removed sidebar group captions. Use a flat permission-filtered list, with identical 44px rows and 4px gaps across collapse/search/section links in expanded, collapsed and mobile layouts. Keep the 32px brand spacing, collapse animation, tooltips and theme/profile footer."
+    "User removed sidebar group captions. Use a flat permission-filtered list, with identical 44px rows and 4px gaps across collapse/search/section links in expanded, collapsed and mobile layouts. Keep the 32px brand spacing, collapse animation, tooltips and theme/profile footer.",
+    "Parent fields are «Мать» and «Отец» with info tooltips. Select actual records via shadcn Dialog + Command, retaining existing parents and supporting replacement/clearing. Use field-label asterisks for required inputs, no optional wording; info help supports hover, keyboard focus and tap."
   ],
   "evidence": [],
   "generatedAt": "2026-11-29T08:09:29.776Z"

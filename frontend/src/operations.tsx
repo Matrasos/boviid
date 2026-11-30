@@ -288,7 +288,7 @@ function EventChoice({
   return (
     <>
       <label className="field">
-        Связать с недавним событием (необязательно)
+        Связать с недавним событием
         <AppSelect
           aria-label="Событие, подтверждающее выполнение"
           value={value}

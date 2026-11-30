@@ -1,5 +1,7 @@
 import { Pager } from "@/components/pager";
 import { PageHeader } from "@/components/page-header";
+import { FieldLabel } from "@/components/field-label";
+import { ParentPicker, type ParentSelection } from "@/components/parent-picker";
 import { BrandMark } from "@/components/brand-mark";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -286,6 +288,7 @@ function Field({
   value,
   onChange,
   options,
+  hint,
 }: {
   name: string;
   label: string;
@@ -294,14 +297,12 @@ function Field({
   value: string;
   onChange: (v: string) => void;
   options?: { value: string; label: string }[];
+  hint?: string;
 }) {
   const id = useId();
   return (
     <div className="field">
-      <Label htmlFor={id}>
-        {label}
-        {required && " *"}
-      </Label>
+      <FieldLabel htmlFor={id} label={label} required={required} hint={hint} />
       {options ? (
         <AppSelect
           id={id}
@@ -850,12 +851,23 @@ function AnimalForm({
       breed: animal?.breed || "Голштинская",
       group: animal?.group || "",
       origin: animal?.origin || "",
-      mother_inventory: "",
-      father_code: "",
       reason: "",
     }),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [mother, setMother] = useState<ParentSelection | null>(
+    animal?.mother_id
+      ? { id: animal.mother_id, label: animal.mother_label || "Выбранная мать" }
+      : null,
+  );
+  const [father, setFather] = useState<ParentSelection | null>(
+    animal?.father_id
+      ? {
+          id: String(animal.father_id),
+          label: animal.father_label || "Выбранный бык",
+        }
+      : null,
+  );
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -865,7 +877,17 @@ function AnimalForm({
         animal ? `/animals/${animal.id}/` : "/animals/",
         {
           method: animal ? "PATCH" : "POST",
-          body: JSON.stringify({ ...v, version: animal?.version }),
+          body: JSON.stringify({
+            ...v,
+            version: animal?.version,
+            ...((mother?.id || null) !== (animal?.mother_id || null)
+              ? { mother_id: mother?.id || null }
+              : {}),
+            ...((father?.id || null) !==
+            (animal?.father_id ? String(animal.father_id) : null)
+              ? { father_id: father?.id || null }
+              : {}),
+          }),
         },
       );
       onSave(a);
@@ -891,18 +913,17 @@ function AnimalForm({
             ["breed", "Порода", "text"],
             ["group", "Группа", "text"],
             ["origin", "Происхождение", "text"],
-            [
-              "mother_inventory",
-              "Мать: инвентарный номер (необязательно)",
-              "text",
-            ],
-            ["father_code", "Отец: код из справочника быков", "text"],
           ].map(([key, label, type]) => (
             <Field
               key={key}
               name={key}
               label={label}
               type={type}
+              hint={
+                key === "inj"
+                  ? "Номер бирки — основной идентификатор животного. При замене номера его прежнее значение остаётся в истории и поиске."
+                  : undefined
+              }
               required={[
                 "inventory",
                 "birth_date",
@@ -923,6 +944,19 @@ function AnimalForm({
               }
             />
           ))}
+          <ParentPicker
+            kind="mother"
+            value={mother}
+            onChange={setMother}
+            animalId={animal?.id}
+            birthDate={v.birth_date}
+          />
+          <ParentPicker
+            kind="father"
+            value={father}
+            onChange={setFather}
+            birthDate={v.birth_date}
+          />
         </div>
         {animal && (
           <Field
@@ -933,10 +967,6 @@ function AnimalForm({
             onChange={(x) => setV({ ...v, reason: x })}
           />
         )}
-        <p className="small muted">
-          Номер бирки — основной идентификатор животного. При замене номера его
-          прежнее значение остаётся в истории и поиске.
-        </p>
         <ErrorBox text={error} />
         <div className="modal-actions animal-form-actions">
           <Button secondary type="button" onClick={onClose}>

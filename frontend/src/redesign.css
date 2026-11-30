@@ -90,6 +90,124 @@ h2 {
   height: auto;
   white-space: normal;
 }
+.field-label-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+}
+.form-grid .field {
+  min-width: 0;
+}
+.field-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+.field-help:hover,
+.field-help:focus-visible {
+  color: var(--foreground);
+  background: var(--secondary);
+}
+.field-help-content {
+  z-index: 100;
+  max-width: min(300px, calc(100vw - 32px));
+  padding: 10px 12px;
+  line-height: 1.5;
+  text-wrap: wrap;
+}
+.parent-picker-trigger {
+  width: 100%;
+  min-width: 0;
+  height: 41px;
+  justify-content: space-between;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 400;
+}
+.parent-picker-trigger > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.parent-picker-dialog {
+  padding: 0;
+  gap: 0;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--card);
+}
+.parent-picker-heading {
+  padding: 22px 44px 16px 22px;
+  text-align: left;
+}
+.parent-picker-list {
+  max-height: min(320px, 40dvh);
+  padding: 4px;
+}
+.parent-picker-dialog [data-slot="command-input"] {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+.parent-picker-option {
+  min-height: 56px;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.parent-picker-option-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.parent-picker-option-text strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.parent-picker-option-text small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.parent-picker-option-text .needs-review {
+  color: var(--warning-text);
+}
+.parent-picker-message {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.parent-picker-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.parent-picker-footer > span {
+  margin-right: auto;
+}
+.parent-picker-footer:empty {
+  display: none;
+}
 [data-slot="input"],
 [data-slot="select-trigger"],
 textarea {

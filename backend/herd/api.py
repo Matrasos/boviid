@@ -295,6 +295,23 @@ def animal_query(request):
         qs = qs.filter(group=request.query_params["group"])
     if request.query_params.get("review") == "1":
         qs = qs.filter(needs_review=True)
+    if request.query_params.get("parent") == "mother":
+        qs = qs.filter(sex__in=["female", "Ж", "ж", "тёлка"])
+        if request.query_params.get("exclude"):
+            qs = qs.exclude(pk=get_animal(request.query_params["exclude"]).pk)
+        if request.query_params.get("born_before"):
+            try:
+                born = parse_date(request.query_params["born_before"])
+            except ValueError as e:
+                raise ValidationError({"born_before": str(e)})
+            qs = qs.filter(birth_date__lt=born).exclude(
+                pk__in=Event.objects.filter(
+                    kind="departure",
+                    date__lt=born,
+                    voided_at=None,
+                    animal__isnull=False,
+                ).values("animal_id")
+            )
     return qs.distinct().order_by("inj", "inventory", "birth_date")
 
 
@@ -315,6 +332,42 @@ class Animals(APIView):
                 Identifier.objects.create(animal=a, kind=k, value=getattr(a, k))
         audit(request.user, "animal.created", a, after=animal_json(a))
         return Response(animal_json(a), status=201)
+
+
+def validate_mother(a, mother):
+    if mother.merged_into_id:
+        raise ValidationError(
+            {"mother_id": "Карточка матери объединена. Выберите актуальную карточку."}
+        )
+    if mother.pk == a.pk:
+        raise ValidationError(
+            {"mother_id": "Животное не может быть собственной матерью."}
+        )
+    if mother.sex not in ("female", "Ж", "ж", "тёлка"):
+        raise ValidationError({"mother_id": "Выбранное животное не является самкой."})
+    if not mother.birth_date or mother.birth_date >= a.birth_date:
+        raise ValidationError(
+            {"mother_id": "Мать должна родиться раньше своего потомства."}
+        )
+    if mother.events.filter(
+        kind="departure", date__lt=a.birth_date, voided_at=None
+    ).exists():
+        raise ValidationError(
+            {
+                "mother_id": "У матери отмечено выбытие до даты рождения потомства. Уточните историю."
+            }
+        )
+    seen = {a.pk}
+    ancestor = mother
+    while ancestor is not None:
+        if ancestor.pk in seen:
+            raise ValidationError(
+                {
+                    "mother_id": "Связь создаёт цикл в происхождении. Проверьте родителей."
+                }
+            )
+        seen.add(ancestor.pk)
+        ancestor = ancestor.mother
 
 
 def apply_animal(a, data, create=False):
@@ -374,7 +427,19 @@ def apply_animal(a, data, create=False):
                 "inventory": "Этот номер уже занят активной карточкой. Требуется проверка идентификации."
             }
         )
-    if "mother_inventory" in data and text(data["mother_inventory"]):
+    if "mother_id" in data:
+        if data["mother_id"] in (None, ""):
+            a.mother = None
+        else:
+            try:
+                mother = Animal.objects.get(pk=data["mother_id"])
+            except (Animal.DoesNotExist, ValueError, DjangoValidationError, TypeError):
+                raise ValidationError(
+                    {"mother_id": "Карточка матери не найдена. Выберите её заново."}
+                )
+            validate_mother(a, mother)
+            a.mother = mother
+    elif "mother_inventory" in data and text(data["mother_inventory"]):
         matches = Animal.objects.exclude(pk=a.pk).filter(
             merged_into=None,
             inventory=text(data["mother_inventory"]),
@@ -398,7 +463,25 @@ def apply_animal(a, data, create=False):
                 {"mother_inventory": "Выбранное животное не является самкой."}
             )
         a.mother = matches[0]
-    if "father_code" in data and text(data["father_code"]):
+    if (
+        a.birth_event_id
+        and ("mother_id" in data or text(data.get("mother_inventory")))
+        and a.mother_id != a.birth_event.animal_id
+    ):
+        raise ValidationError(
+            {"mother_id": "Мать связана с зарегистрированным отёлом. Исправьте происхождение вместе с записью отёла."}
+        )
+    if "father_id" in data:
+        if data["father_id"] in (None, ""):
+            a.father = None
+        else:
+            try:
+                a.father = Bull.objects.get(pk=data["father_id"])
+            except (Bull.DoesNotExist, ValueError, DjangoValidationError, TypeError):
+                raise ValidationError(
+                    {"father_id": "Бык не найден в справочнике. Выберите его заново."}
+                )
+    elif "father_code" in data and text(data["father_code"]):
         a.father = Bull.objects.filter(code=text(data["father_code"])).first()
         if not a.father:
             raise ValidationError(
@@ -964,6 +1047,8 @@ class References(APIView):
                     .distinct()
                     .order_by("status")
                 ),
-                "bulls": list(Bull.objects.values("code", "name")),
+                "bulls": list(
+                    Bull.objects.order_by("code").values("id", "code", "name")
+                ),
             }
         )
