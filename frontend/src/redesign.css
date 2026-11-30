@@ -116,7 +116,7 @@ textarea {
 .sidebar .brand,
 .mobile-sidebar .brand {
   flex-shrink: 0;
-  margin: 0 10px 52px;
+  margin: 0 10px 40px;
   padding: 0;
   gap: 10px;
   font-size: 25px;
@@ -348,7 +348,7 @@ textarea {
   display: none;
 }
 .sidebar-compact .desktop-sidebar .brand {
-  margin: 0 auto 52px;
+  margin: 0 auto 40px;
   gap: 0;
 }
 .sidebar-compact .sidebar-controls {
