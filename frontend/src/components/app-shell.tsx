@@ -181,11 +181,13 @@ export function AppShell({
   user,
   route,
   onLogout,
+  reviewControl,
   children,
 }: {
   user: User;
   route: string;
   onLogout: () => void;
+  reviewControl?: (compact: boolean) => ReactNode;
   children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(() => {
@@ -310,6 +312,7 @@ export function AppShell({
       </nav>
       <div className="sidebar-bottom">
         <ThemeTabs compact={compact} />
+        {reviewControl?.(compact)}
         <div className="user">
           <span className="user-avatar">
             {(user.full_name || user.username).slice(0, 1).toUpperCase()}

@@ -590,6 +590,8 @@ export const actionLabels: Record<string, string> = {
   "role.created": "Создана роль",
   "role.updated": "Изменена роль",
   "session.login": "Вход в приложение",
+  "session.review_role": "Выбрана роль для проверки",
+  "system.seed_loaded": "Подготовлены начальные данные",
   "session.logout": "Выход из приложения",
   "import.completed": "Загружены исходные данные",
 };

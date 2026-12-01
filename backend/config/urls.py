@@ -1,8 +1,10 @@
 from django.urls import path, re_path
 from django.views.generic import TemplateView
 from herd import api, access, event_workflows, merge_workflows, operations, reports
+from herd.review_mode import ReviewMode
 
 urlpatterns = [
+    path("api/review/", ReviewMode.as_view()),
     path("api/tasks/", operations.Tasks.as_view()),
     path("api/tasks/directory/", operations.TaskDirectory.as_view()),
     path("api/tasks/<int:pk>/", operations.TaskDetail.as_view()),

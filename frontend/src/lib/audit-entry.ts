@@ -33,6 +33,10 @@ export function auditSubject(entry: AuditEntry): string {
   if (entry.animal_id) return `Животное: ${entry.animal_label || "Без номера"}`;
   if (entry.action.startsWith("task."))
     return String(after.title || before.title || d.title || "План работ");
+  if (entry.action === "session.review_role")
+    return `Роль: ${d.role_name || "Не указана"}`;
+  if (entry.action === "system.seed_loaded")
+    return "Подготовка локальной установки";
   if (entry.action.startsWith("session.")) return "Учётная запись сотрудника";
   if (entry.action.startsWith("import.")) return "Исходные данные";
   if (entry.action.startsWith("operations."))

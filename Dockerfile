@@ -11,6 +11,6 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./
 COPY --from=frontend /web/dist /app/frontend/dist
-RUN useradd --create-home boviid && chown -R boviid:boviid /app
+RUN useradd --create-home boviid && mkdir -p /app/runtime && chown -R boviid:boviid /app
 USER boviid
 EXPOSE 8000

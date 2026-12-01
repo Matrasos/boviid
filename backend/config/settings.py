@@ -5,7 +5,14 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR.parent / ".env")
 DEBUG = os.getenv("DEBUG", "0") == "1"
+BOVIID_REVIEW_MODE = os.getenv("BOVIID_REVIEW_MODE", "0") == "1"
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if not SECRET_KEY:
+    # The local Compose launcher generates a stable secret in its runtime volume.
+    # Management commands executed later must use the same key as the web worker.
+    secret_file = Path(os.getenv("BOVIID_RUNTIME_DIR", "/app/runtime")) / "secret-key"
+    if secret_file.is_file():
+        SECRET_KEY = secret_file.read_text(encoding="utf-8").strip()
 if not SECRET_KEY:
     raise RuntimeError("Set SECRET_KEY in .env (see README).")
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")

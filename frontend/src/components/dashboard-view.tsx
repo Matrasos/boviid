@@ -20,6 +20,9 @@ import { can } from "./workflow-ui";
 import type { User, Event, Hold } from "@/types";
 import { day, num, useData } from "@/api";
 
+// GET /api/dashboard/ считает herd_animal без merged_into; active — только «в стаде».
+// События — herd_event без voided_at, замечания — herd_issue со статусом open.
+// groups/statuses/issue_categories — COUNT(id) по соответствующей группировке на сервере.
 export type DashboardData = {
   animals: number;
   active: number;
@@ -51,6 +54,8 @@ function TaskPreview({
   onCreate: () => void;
 }) {
   const manager = can(user, "tasks.manage");
+  // Итоги /tasks/ берутся из herd_worktask: open + progress; mine — assignee текущего
+  // сотрудника, overdue — due_date раньше сегодняшней даты хозяйства. Это не длина списка.
   const planHref = manager ? "#operations" : "#operations?mine=1";
   const { data, error } = useData<{
     totals: { active: number; mine: number; overdue: number };
@@ -176,6 +181,8 @@ export function DashboardView({
   const activeStatus =
     d.statuses.find((s) => s.status.toLocaleLowerCase() === "в стаде")
       ?.status || "в стаде";
+  // Доля связанных событий: (все неаннулированные − без animal_id) / все × 100.
+  // Округляем только подпись; наличие связи само по себе не оценивает качество записи.
   const linked = Math.max(0, d.events - d.unlinked);
   const percent = d.events ? Math.round((linked / d.events) * 100) : 0;
   const sections = [
@@ -341,6 +348,8 @@ export function DashboardView({
                   <div className="group-chart-track">
                     <div
                       style={{
+                        // Шкала сравнивает численность групп с самой большой группой,
+                        // поэтому 100% ширины — максимум, а не доля всего поголовья.
                         width: `${(g.count / Math.max(1, ...d.groups.map((x) => x.count))) * 100}%`,
                         opacity: Math.max(0.45, 1 - i * 0.075),
                       }}

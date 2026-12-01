@@ -2717,8 +2717,12 @@ td {
   .desktop-sidebar {
     display: none;
   }
-  .workspace {
+  /* The desktop sidebar offset must disappear immediately at this breakpoint:
+     animating it briefly squeezes the mobile content into the remaining width. */
+  .redesigned-app > .workspace {
     margin: 0;
+    min-width: 0;
+    transition: none;
   }
   .desktop-sidebar-toggle {
     display: none;
@@ -2941,4 +2945,25 @@ td {
   .identity-back {
     display: none;
   }
+}
+
+.review-role-choices {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.review-role-choices > button {
+  min-height: 48px;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+.review-role-switch {
+  padding: 0 16px 12px;
+  min-width: 0;
+}
+.sidebar-compact .desktop-sidebar .review-role-switch {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 12px;
 }

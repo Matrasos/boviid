@@ -82,6 +82,7 @@ const labels: Record<string, string> = {
   father_id: "ID отца",
   role: "Код роли",
   role_name: "Роль",
+  previous_role: "Предыдущая учётная запись",
   role_id: "ID роли",
   role_code: "Код роли",
   username: "Логин",

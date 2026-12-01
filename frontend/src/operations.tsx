@@ -454,6 +454,9 @@ function TaskList({
     new URLSearchParams(location.hash.split("?")[1] || "").get("animal") || "";
   const { data, error, loading } = useData<
     Page<Task> & {
+      // /tasks/ считает herd_worktask: open + progress; mine — текущий assignee,
+      // overdue — срок раньше локальной даты, unassigned — assignee_id IS NULL.
+      // Эти итоги по хозяйству не меняются от фильтров списка; count/pages — меняются.
       totals: {
         active: number;
         mine: number;
@@ -896,6 +899,9 @@ function ControlList({ section, user }: { section: string; user: User }) {
                           <>
                             {r.fresh ? "" : "Данные устарели. "}
                             {r.comparison_note}
+                            {/* herd_event, две дойки одной известной лактации:
+                                (предыдущий − текущий) / предыдущий × 100, до 0,1%.
+                                Сервер insights.py проверяет даты и допустимый интервал. */}
                             {r.drop_percent !== null &&
                               ` · изменение: ${r.drop_percent > 0 ? "−" : "+"}${Math.abs(r.drop_percent)}%`}
                           </>

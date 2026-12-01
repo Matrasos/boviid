@@ -5,7 +5,12 @@ import { AnimalSelect, type AnimalSelection } from "@/components/animal-select";
 import { ParentPicker, type ParentSelection } from "@/components/parent-picker";
 import { BrandMark } from "@/components/brand-mark";
 import { CsvExportButton } from "@/components/csv-export-button";
+import { ExcelImport } from "@/components/excel-import";
 import { IssueListItem } from "@/components/issue-list-item";
+import {
+  ReviewRolePicker,
+  type ReviewStatus,
+} from "@/components/review-role-picker";
 import { Toaster } from "@/components/ui/sonner";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -375,7 +380,15 @@ function Field({
   );
 }
 
-function Login({ onLogin }: { onLogin: (u: User) => void }) {
+function Login({
+  onLogin,
+  review,
+}: {
+  onLogin: (u: User) => void;
+  review: ReviewStatus | null;
+}) {
+  const [passwordLogin, setPasswordLogin] = useState(false);
+  const showRoles = review?.enabled && !passwordLogin;
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -439,38 +452,77 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
           <ThemeToggle />
         </div>
         <div>
-          <Badge tone="green">Единый учёт</Badge>
-          <h2>Вход в хозяйство</h2>
-          <p className="muted">Войдите под своей учётной записью сотрудника.</p>
-          <form onSubmit={submit}>
-            <div className="field">
-              <Label htmlFor="login-username">Логин</Label>
-              <Input
-                id="login-username"
-                name="username"
-                autoComplete="username"
-                required
-              />
-            </div>
-            <div className="field">
-              <Label htmlFor="login-password">Пароль</Label>
-              <Input
-                id="login-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-              />
-            </div>
-            <ErrorBox text={error} />
-            <Button disabled={busy}>
-              {busy ? "Входим…" : "Войти"}
-              <ArrowRight size={18} />
-            </Button>
-          </form>
-          <p className="small muted">
-            Для получения доступа обратитесь к администратору хозяйства.
+          <Badge tone="green">
+            {review?.enabled ? "Проверка прототипа" : "Единый учёт"}
+          </Badge>
+          <h2>{showRoles ? "Выберите роль" : "Вход в хозяйство"}</h2>
+          <p className="muted">
+            {showRoles
+              ? "Вход без пароля. Роль можно сменить в боковом меню."
+              : "Войдите под своей учётной записью сотрудника."}
           </p>
+          {showRoles ? (
+            <>
+              <ReviewRolePicker review={review} onSwitch={onLogin} />
+              <UiButton
+                variant="ghost"
+                className="mt-4 w-full whitespace-normal"
+                onClick={() => {
+                  setError("");
+                  setPasswordLogin(true);
+                }}
+              >
+                Войти по логину и паролю
+              </UiButton>
+            </>
+          ) : (
+            <>
+              <form onSubmit={submit}>
+                <div className="field">
+                  <Label htmlFor="login-username">Логин</Label>
+                  <Input
+                    id="login-username"
+                    name="username"
+                    autoComplete="username"
+                    autoFocus={passwordLogin}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <Label htmlFor="login-password">Пароль</Label>
+                  <Input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                  />
+                </div>
+                <ErrorBox text={error} />
+                <Button disabled={busy}>
+                  {busy ? "Входим…" : "Войти"}
+                  <ArrowRight size={18} />
+                </Button>
+              </form>
+              {review?.enabled ? (
+                <UiButton
+                  variant="ghost"
+                  className="mt-4 w-full whitespace-normal"
+                  disabled={busy}
+                  onClick={() => {
+                    setError("");
+                    setPasswordLogin(false);
+                  }}
+                >
+                  Вернуться к выбору роли
+                </UiButton>
+              ) : (
+                <p className="small muted">
+                  Для получения доступа обратитесь к администратору хозяйства.
+                </p>
+              )}
+            </>
+          )}
         </div>
       </div>
     </main>
@@ -1656,6 +1708,9 @@ function EventForm({
 }
 
 function MilkChart({ data }: { data: Passport }) {
+  // API паспорта берёт milk/calvings из herd_event этого животного, без voided_at.
+  // Лактация ограничена датами соседних отёлов; средний удой — сумма пригодных
+  // milk_kg / число измерений выбранного периода, а не суммарный надой за лактацию.
   const [selected, setSelected] = useState("all");
   const calvings = data.calvings;
   const records = data.milk.filter((p) => {
@@ -2309,11 +2364,16 @@ function Issues({ user, query }: { user: User; query: string }) {
 }
 
 function Imports() {
+  // herd_importbatch.report хранит снимок первоначального переноса: число
+  // созданных herd_animal и herd_event, разделённых по наличию animal_id.
+  // Сумма строк листов — исходные строки Excel, а не текущий размер базы.
   const { data, error, loading } = useData<any[]>("/imports/");
   return (
     <>
-      <PageHeader title="История загрузок" />
+      <PageHeader title="Исходные данные" />
+      <ExcelImport />
       <section className="panel">
+        <h2 className="mb-5">История загрузок</h2>
         {loading ? (
           <Loading />
         ) : error ? (
@@ -2529,6 +2589,7 @@ function HoldForm({
   );
 }
 function App() {
+  const [review, setReview] = useState<ReviewStatus | null>(null);
   const [user, setUser] = useState<User | null>(null),
     [ready, setReady] = useState(false),
     [logoutError, setLogoutError] = useState("");
@@ -2536,10 +2597,14 @@ function App() {
     [path, query = ""] = route.split("?"),
     section = path.split("/")[0];
   useEffect(() => {
-    api<User>("/me/")
-      .then(setUser)
-      .catch(() => {})
-      .finally(() => setReady(true));
+    Promise.all([
+      api<User>("/me/")
+        .then(setUser)
+        .catch(() => {}),
+      api<ReviewStatus>("/review/")
+        .then(setReview)
+        .catch(() => {}),
+    ]).finally(() => setReady(true));
   }, []);
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -2567,11 +2632,28 @@ function App() {
     }
   }, [user, section]);
   if (!ready) return <Loading />;
-  if (!user) return <Login onLogin={setUser} />;
+  if (!user) return <Login onLogin={setUser} review={review} />;
   return (
     <AppShell
+      key={user.id}
       user={user}
       route={route}
+      reviewControl={
+        review?.enabled
+          ? (compact) => (
+              <ReviewRolePicker
+                review={review}
+                user={user}
+                compact={compact}
+                onSwitch={(next) => {
+                  setLogoutError("");
+                  setUser(next);
+                  go("overview");
+                }}
+              />
+            )
+          : undefined
+      }
       onLogout={async () => {
         try {
           await post("/logout/", {});
